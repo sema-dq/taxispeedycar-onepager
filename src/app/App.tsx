@@ -1,34 +1,207 @@
-import { useState, useEffect } from 'react';
-import { 
-  Phone, 
-  Mail, 
-  MessageCircle, 
-  MapPin, 
-  Clock, 
-  CreditCard, 
-  Car, 
-  Users, 
-  Calendar, 
-  Plane, 
-  Package, 
-  Heart, 
-  Shield, 
-  Check 
+import { useState, useEffect, useRef } from 'react';
+import {
+  Phone,
+  Mail,
+  MessageCircle,
+  MapPin,
+  Clock,
+  CreditCard,
+  Car,
+  Package,
+  Heart,
+  Shield,
+  Check,
+  Star,
+  Banknote,
+  Activity,
+  ChevronDown,
+  Navigation,
+  Menu,
+  X,
+  Award,
+  Route,
 } from 'lucide-react';
-import { motion, useScroll } from 'motion/react';
+import { motion, useScroll, AnimatePresence } from 'motion/react';
 import { ImageWithFallback } from './components/figma/ImageWithFallback';
-// Local asset imports (place the PNGs in `src/app/` next to this file)
 import medicalIcon from './488e0feaf04bc22ac81d272b34a539ced5c7888c.png';
 import studentIcon from './0b7cfa8b27c4114c0930f0e766fd4a94f94156a4.png';
 import airplaneIcon from './cd1838d258a4342a8e791fc28e29abb72f5b95f3.png';
+
+const fadeInUp = {
+  hidden: { opacity: 0, y: 24 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5, ease: 'easeOut' }
+  }
+};
+
+const stagger = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.1 } }
+};
+
+const buttonHover = {
+  scale: 1.04,
+  transition: { duration: 0.15, ease: 'easeOut' }
+};
+
+const cardHover = {
+  y: -6,
+  boxShadow: '0 20px 40px rgba(0,0,0,0.12)',
+  transition: { duration: 0.2, ease: 'easeOut' }
+};
+
+const statsData = [
+  { target: 15,   suffix: '+',  label: 'Jahre Erfahrung',      icon: <Award className="w-6 h-6" />,    decimals: 0, isStatic: false },
+  { target: 10000, suffix: '+', label: 'Fahrten erfolgreich',  icon: <Route className="w-6 h-6" />,    decimals: 0, isStatic: false },
+  { target: 4.9,  suffix: '★', label: 'Kundenbewertung',       icon: <Star  className="w-6 h-6" />,    decimals: 1, isStatic: false },
+  { target: 24,   suffix: '/7', label: 'Erreichbar',            icon: <Clock className="w-6 h-6" />,    decimals: 0, isStatic: true  },
+];
+
+const serviceGroups = [
+  {
+    category: 'Medizinische Fahrten',
+    description: 'Zuverlässig, pünktlich und mit besonderer Sorgfalt',
+    items: [
+      {
+        icon: <img src={medicalIcon} alt="" className="w-12 h-12 object-contain" />,
+        title: 'Krankenfahrten',
+        description: 'Zuverlässige Fahrten zu Arztbesuchen, Therapien und Klinikaufenthalten – pünktlich und komfortabel.',
+        badge: 'Beliebt',
+      },
+      {
+        icon: <Activity className="w-12 h-12 text-[#FFC107]" aria-hidden="true" />,
+        title: 'Dialysefahrten',
+        description: 'Regelmäßige Fahrten zur Dialyse – verlässlich, termingerecht und mit besonderer Sorgfalt.',
+      },
+      {
+        icon: <Heart className="w-12 h-12 text-[#FFC107]" aria-hidden="true" />,
+        title: 'Chemo- & Bestrahlung',
+        description: 'Einfühlsame Begleitung zu wichtigen medizinischen Behandlungen mit maximaler Vorsicht.',
+      },
+    ],
+  },
+  {
+    category: 'Transport & Transfer',
+    description: 'Für jeden Weg – privat, beruflich und für die Schule',
+    items: [
+      {
+        icon: <img src={studentIcon} alt="" className="w-12 h-12 object-contain" />,
+        title: 'Schülerfahrten',
+        description: 'Sichere und zuverlässige Beförderung von Schülern zur Schule und zurück nach Hause.',
+      },
+      {
+        icon: <img src={airplaneIcon} alt="" className="w-12 h-12 object-contain" />,
+        title: 'Flughafentransfer',
+        description: 'Komfortable Fahrten zu allen großen Flughäfen – Basel, Zürich, Frankfurt und mehr.',
+        badge: 'Neu',
+      },
+      {
+        icon: <Package className="w-12 h-12 text-[#FFC107]" aria-hidden="true" />,
+        title: 'Kurierfahrten',
+        description: 'Schnelle und sichere Kurier- und Transportfahrten für wichtige Dokumente und Pakete.',
+      },
+    ],
+  },
+];
+
+const navLinks = [
+  { href: '#leistungen', label: 'Leistungen', id: 'leistungen' },
+  { href: '#fahrzeuge', label: 'Fahrzeuge', id: 'fahrzeuge' },
+  { href: '#bewertungen', label: 'Bewertungen', id: 'bewertungen' },
+  { href: '#kontakt', label: 'Kontakt', id: 'kontakt' },
+];
+
+const testimonials = [
+  {
+    name: 'Maria S.',
+    text: 'Absolut zuverlässig! Seit zwei Jahren fahre ich regelmäßig zur Dialyse – der Fahrer ist immer pünktlich und sehr freundlich.',
+    stars: 5,
+  },
+  {
+    name: 'Klaus M.',
+    text: 'Flughafentransfer nach Basel hat super geklappt. Komfortables Fahrzeug, faire Preise – klare Empfehlung!',
+    stars: 5,
+  },
+  {
+    name: 'Petra L.',
+    text: 'Meine Mutter wird jeden Mittwoch zur Chemotherapie gebracht. TaxiSpeedyCar ist einfühlsam und verlässlich. Danke!',
+    stars: 5,
+  },
+];
+
+function CountUpStat({
+  target, suffix, label, icon, decimals = 0, isStatic = false,
+}: {
+  target: number; suffix: string; label: string;
+  icon: React.ReactNode; decimals?: number; isStatic?: boolean;
+}) {
+  const [value, setValue] = useState(0);
+  const ref = useRef<HTMLDivElement>(null);
+  const started = useRef(false);
+
+  useEffect(() => {
+    if (isStatic) { setValue(target); return; }
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !started.current) {
+          started.current = true;
+          const duration = 1400;
+          const t0 = performance.now();
+          const tick = (now: number) => {
+            const p = Math.min((now - t0) / duration, 1);
+            const ease = 1 - (1 - p) ** 3; // ease-out cubic
+            setValue(ease * target);
+            if (p < 1) requestAnimationFrame(tick);
+            else setValue(target);
+          };
+          requestAnimationFrame(tick);
+        }
+      },
+      { threshold: 0.3 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [target, isStatic]);
+
+  const formatted =
+    decimals > 0
+      ? value.toFixed(decimals).replace('.', ',')
+      : Math.floor(value).toLocaleString('de-DE');
+
+  return (
+    <div
+      ref={ref}
+      className="flex flex-col items-center gap-2 px-6 md:border-r md:border-white/10 last:border-0"
+    >
+      <span className="text-[#FFC107]" aria-hidden="true">{icon}</span>
+      <dd className="text-3xl md:text-4xl font-bold text-white tabular-nums">
+        {formatted}{suffix}
+      </dd>
+      <dt className="text-gray-400 text-sm text-center">{label}</dt>
+    </div>
+  );
+}
 
 export default function App() {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
+    phone: '',
+    from: '',
+    to: '',
+    date: '',
+    time: '',
+    passengers: '1',
     message: ''
   });
+  const [submitted, setSubmitted] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState('');
   const { scrollY } = useScroll();
 
   useEffect(() => {
@@ -38,544 +211,891 @@ export default function App() {
     return () => unsubscribe();
   }, [scrollY]);
 
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) setActiveSection(e.target.id);
+        });
+      },
+      { rootMargin: '-40% 0px -55% 0px' }
+    );
+    navLinks.forEach(({ id }) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  // Close mobile menu on resize to desktop
+  useEffect(() => {
+    const onResize = () => { if (window.innerWidth >= 768) setMenuOpen(false); };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    alert(`Vielen Dank für Ihre Anfrage, ${formData.name}! Wir werden uns schnellstmöglich bei Ihnen melden.`);
-    setFormData({ name: '', email: '', message: '' });
-  };
-
-  // Animation variants
-  const fadeInUp = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { 
-      opacity: 1, 
-      y: 0,
-      transition: { duration: 0.4, ease: 'easeOut' }
-    }
-  };
-
-  const buttonHover = {
-    scale: 1.04,
-    transition: { duration: 0.15, ease: 'easeOut' }
-  };
-
-  const cardHover = {
-    y: -8,
-    transition: { duration: 0.2, ease: 'easeOut' }
+    const subject = encodeURIComponent(`Taxibuchung: ${formData.from} → ${formData.to}`);
+    const body = encodeURIComponent(
+      `Name: ${formData.name}\nTelefon: ${formData.phone}\nE-Mail: ${formData.email}\n\nAbfahrtsort: ${formData.from}\nZielort: ${formData.to}\nDatum: ${formData.date}\nUhrzeit: ${formData.time}\nPersonen: ${formData.passengers}\n\nNachricht:\n${formData.message}`
+    );
+    window.location.href = `mailto:info@taxispeedycar.de?subject=${subject}&body=${body}`;
+    setSubmitted(true);
+    setTimeout(() => setSubmitted(false), 5000);
   };
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Sticky Header with Shrink Animation */}
-      <motion.header 
-        className="fixed top-0 left-0 right-0 bg-white shadow-md z-50"
+    <div className="min-h-screen bg-white font-sans">
+
+      {/* ── HEADER ── */}
+      {/* Skip-to-content for keyboard/screen-reader users */}
+      <a
+        href="#leistungen"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:bg-[#FFC107] focus:text-black focus:px-4 focus:py-2 focus:rounded-lg focus:font-bold"
+      >
+        Zum Inhalt springen
+      </a>
+
+      <motion.header
+        className="fixed top-0 left-0 right-0 bg-white/95 backdrop-blur-md border-b border-gray-100 z-50"
         animate={{
-          paddingTop: isScrolled ? '8px' : '12px',
-          paddingBottom: isScrolled ? '8px' : '12px',
+          paddingTop: isScrolled ? '6px' : '10px',
+          paddingBottom: isScrolled ? '6px' : '10px',
+          boxShadow: isScrolled ? '0 2px 20px rgba(0,0,0,0.10)' : '0 1px 4px rgba(0,0,0,0.04)',
         }}
         transition={{ duration: 0.2, ease: 'easeOut' }}
       >
+        {/* Main bar */}
         <div className="container mx-auto px-4 flex items-center justify-between">
-          <motion.div 
+          <motion.a
+            href="#top"
             className="flex items-center gap-2"
-            animate={{
-              scale: isScrolled ? 0.9 : 1,
-            }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
+            animate={{ scale: isScrolled ? 0.9 : 1 }}
+            transition={{ duration: 0.2 }}
+            aria-label="TaxiSpeedyCar – zur Startseite"
           >
-            <Car className="w-6 h-6 text-[#FFC107]" />
-            <span className="font-semibold text-lg">TaxiSpeedyCar</span>
-          </motion.div>
-          <motion.a 
-            href="tel:07621642264" 
-            className="flex items-center gap-2 bg-[#FFC107] text-black px-4 py-2 rounded-lg hover:bg-[#FFB300] transition-colors shadow-md"
-            whileHover={buttonHover}
-            whileTap={{ scale: 0.98 }}
-          >
-            <Phone className="w-4 h-4" />
-            <span className="hidden sm:inline">07621 64 2 64</span>
+            <div className="w-8 h-8 bg-[#FFC107] rounded-lg flex items-center justify-center">
+              <Car className="w-5 h-5 text-black" />
+            </div>
+            <span className="font-bold text-lg tracking-tight">TaxiSpeedyCar</span>
           </motion.a>
+
+          {/* Desktop nav */}
+          <nav className="hidden md:flex items-center gap-6 text-sm font-medium" aria-label="Hauptnavigation">
+            {navLinks.map(({ href, label, id }) => (
+              <a
+                key={id}
+                href={href}
+                className={`pb-0.5 transition-colors ${
+                  activeSection === id
+                    ? 'text-black border-b-2 border-[#FFC107]'
+                    : 'text-gray-500 hover:text-black border-b-2 border-transparent'
+                }`}
+              >
+                {label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <motion.a
+              href="tel:0762164264"
+              className="flex items-center gap-2 bg-[#FFC107] text-black px-4 py-2 rounded-lg font-semibold shadow-md text-sm"
+              whileHover={buttonHover}
+              whileTap={{ scale: 0.97 }}
+              aria-label="TaxiSpeedyCar anrufen: 07621 64 2 64"
+            >
+              <Phone className="w-4 h-4" />
+              <span>07621 64 2 64</span>
+            </motion.a>
+
+            {/* Hamburger – mobile only */}
+            <button
+              className="md:hidden w-9 h-9 flex items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-label={menuOpen ? 'Menü schließen' : 'Menü öffnen'}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+            >
+              {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
+
+        {/* Mobile slide-down menu */}
+        <AnimatePresence>
+          {menuOpen && (
+            <motion.nav
+              id="mobile-menu"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.22, ease: 'easeOut' }}
+              className="md:hidden overflow-hidden bg-white border-t border-gray-100"
+              aria-label="Mobile Navigation"
+            >
+              <div className="container mx-auto px-4 py-2">
+                {navLinks.map(({ href, label, id }) => (
+                  <a
+                    key={id}
+                    href={href}
+                    onClick={() => setMenuOpen(false)}
+                    className={`flex items-center justify-between py-3.5 border-b border-gray-50 text-sm font-medium transition-colors ${
+                      activeSection === id ? 'text-black' : 'text-gray-600'
+                    }`}
+                  >
+                    {label}
+                    {activeSection === id && (
+                      <span className="w-2 h-2 rounded-full bg-[#FFC107]" />
+                    )}
+                  </a>
+                ))}
+                <div className="flex gap-3 pt-4 pb-2">
+                  <a
+                    href="tel:0762164264"
+                    className="flex-1 flex items-center justify-center gap-2 bg-[#FFC107] text-black py-3 rounded-lg font-bold text-sm"
+                    onClick={() => setMenuOpen(false)}
+                    aria-label="Anrufen"
+                  >
+                    <Phone className="w-4 h-4" /> Anrufen
+                  </a>
+                  <a
+                    href="https://wa.me/491725709865"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 flex items-center justify-center gap-2 bg-[#25D366] text-white py-3 rounded-lg font-bold text-sm"
+                    onClick={() => setMenuOpen(false)}
+                    aria-label="WhatsApp schreiben"
+                  >
+                    <MessageCircle className="w-4 h-4" /> WhatsApp
+                  </a>
+                </div>
+              </div>
+            </motion.nav>
+          )}
+        </AnimatePresence>
       </motion.header>
 
-      {/* 1. HERO SECTION */}
-      <section className="relative min-h-screen flex items-center justify-center pt-16">
-        <div className="absolute inset-0 z-0">
+      {/* ── 1. HERO ── */}
+      <section
+        id="top"
+        className="relative min-h-screen flex items-center justify-center pt-16"
+        aria-label="Willkommen bei TaxiSpeedyCar Lörrach"
+      >
+        {/* Background image — eager load, it's the LCP element */}
+        <div className="absolute inset-0 z-0" aria-hidden="true">
           <ImageWithFallback
             src="https://images.unsplash.com/photo-1518614768202-663a3a0ecf59?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx5ZWxsb3clMjB0YXhpJTIwY2FyfGVufDF8fHx8MTc2Njc2NTMwNnww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral"
-            alt="TaxiSpeedyCar - Zuverlässiges Taxi in Lörrach"
+            alt=""
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/70 to-black/50"></div>
+          <div className="absolute inset-0 bg-gradient-to-br from-black/80 via-black/60 to-black/40" />
         </div>
-        
-        <div className="relative z-10 container mx-auto px-4 text-white text-center">
-          <h1 className="text-4xl md:text-6xl mb-4 max-w-4xl mx-auto">
-            TaxiSpeedyCar – Ihr zuverlässiges Taxi in Lörrach
-          </h1>
-          <p className="text-xl md:text-2xl mb-8 text-gray-200">
-            24/7 Taxi-Service · Krankenfahrten · Flughafentransfer
-          </p>
-          
-          {/* USPs */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-3xl mx-auto mb-10">
-            <div className="bg-white/10 backdrop-blur-sm rounded-lg p-6 border border-white/20">
-              <Clock className="w-12 h-12 text-[#FFC107] mx-auto mb-3" />
-              <p className="font-semibold">24/7 erreichbar</p>
-            </div>
-            <div className="bg-white/10 backdrop-blur-sm rounded-lg p-6 border border-white/20">
-              <CreditCard className="w-12 h-12 text-[#FFC107] mx-auto mb-3" />
-              <p className="font-semibold">Bargeldlose Zahlung</p>
-            </div>
-            <div className="bg-white/10 backdrop-blur-sm rounded-lg p-6 border border-white/20">
-              <Car className="w-12 h-12 text-[#FFC107] mx-auto mb-3" />
-              <p className="font-semibold">Moderne Fahrzeuge</p>
-            </div>
-          </div>
 
-          {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <motion.a 
-              href="tel:07621642264" 
-              className="inline-flex items-center justify-center gap-2 bg-[#FFC107] text-black px-8 py-4 rounded-lg text-lg shadow-lg"
-              whileHover={buttonHover}
-              whileTap={{ scale: 0.98 }}
+        <div className="relative z-10 container mx-auto px-4 text-white text-center">
+          <motion.div initial="hidden" animate="visible" variants={stagger}>
+
+            {/* Trust badge */}
+            <motion.div
+              variants={fadeInUp}
+              className="inline-flex items-center gap-2 bg-[#FFC107]/20 border border-[#FFC107]/40 text-[#FFC107] px-4 py-2 rounded-full text-sm font-semibold mb-6"
+              aria-hidden="true"
             >
-              <Phone className="w-5 h-5" />
-              Jetzt anrufen
-            </motion.a>
-            <motion.a 
-              href="https://wa.me/4917257009865" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 bg-[#25D366] text-white px-8 py-4 rounded-lg text-lg shadow-lg"
-              whileHover={buttonHover}
-              whileTap={{ scale: 0.98 }}
-              animate={{
-                scale: [1, 1.04, 1],
-              }}
-              transition={{
-                duration: 1.2,
-                repeat: Infinity,
-                repeatDelay: 3,
-                ease: 'easeInOut'
-              }}
+              <Shield className="w-4 h-4" /> Ihr Vertrauenstaxiservice in Lörrach
+            </motion.div>
+
+            {/* H1 */}
+            <motion.h1
+              variants={fadeInUp}
+              className="text-5xl md:text-7xl font-bold mb-6 max-w-4xl mx-auto leading-[1.1] tracking-tight"
             >
-              <MessageCircle className="w-5 h-5" />
-              WhatsApp schreiben
-            </motion.a>
-          </div>
+              Taxi in Lörrach –<br />
+              <span className="text-[#FFC107]">Rund um die Uhr</span> für Sie da.
+            </motion.h1>
+
+            {/* Subtitle — separators hidden from screen readers */}
+            <motion.p
+              variants={fadeInUp}
+              className="text-xl md:text-2xl mb-10 text-gray-200 max-w-2xl mx-auto"
+            >
+              Krankenfahrten
+              <span aria-hidden="true"> · </span>
+              Dialyse
+              <span aria-hidden="true"> · </span>
+              Flughafentransfer
+              <span aria-hidden="true"> · </span>
+              24/7 Service
+            </motion.p>
+
+            {/* USP cards */}
+            <motion.ul
+              variants={fadeInUp}
+              className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-2xl mx-auto mb-10 list-none"
+              aria-label="Unsere Vorteile"
+            >
+              {[
+                { icon: <Clock className="w-7 h-7 text-[#FFC107] mx-auto mb-2" />, title: '24/7 erreichbar', sub: 'Tag & Nacht für Sie' },
+                { icon: <CreditCard className="w-7 h-7 text-[#FFC107] mx-auto mb-2" />, title: 'Flexible Zahlung', sub: 'Bar & bargeldlos' },
+                { icon: <Car className="w-7 h-7 text-[#FFC107] mx-auto mb-2" />, title: 'Mercedes-Flotte', sub: 'Komfort & Stil' },
+              ].map((usp) => (
+                <li
+                  key={usp.title}
+                  className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/15 text-center"
+                >
+                  {usp.icon}
+                  <p className="font-semibold text-sm">{usp.title}</p>
+                  <p className="text-xs text-gray-300 mt-1">{usp.sub}</p>
+                </li>
+              ))}
+            </motion.ul>
+
+            {/* CTA buttons */}
+            <motion.div
+              variants={fadeInUp}
+              className="flex flex-col sm:flex-row gap-4 justify-center"
+            >
+              <motion.a
+                href="tel:0762164264"
+                className="inline-flex items-center justify-center gap-2 bg-[#FFC107] text-black px-8 py-4 rounded-xl text-lg font-bold shadow-xl shadow-yellow-500/30"
+                whileHover={buttonHover}
+                whileTap={{ scale: 0.97 }}
+                aria-label="TaxiSpeedyCar jetzt anrufen: 07621 64 2 64"
+              >
+                <Phone className="w-5 h-5" aria-hidden="true" />
+                Jetzt anrufen
+              </motion.a>
+
+              {/*
+                Pulse wrapper handles the infinite scale animation.
+                Inner motion.a handles hover/tap independently —
+                avoids both fighting over the same `scale` value.
+              */}
+              <motion.div
+                animate={{ scale: [1, 1.03, 1] }}
+                transition={{ duration: 1.4, repeat: Infinity, repeatDelay: 3, ease: 'easeInOut' }}
+              >
+                <motion.a
+                  href="https://wa.me/491725709865"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 bg-[#25D366] text-white px-8 py-4 rounded-xl text-lg font-bold shadow-xl shadow-green-500/30 w-full"
+                  whileHover={buttonHover}
+                  whileTap={{ scale: 0.97 }}
+                  aria-label="TaxiSpeedyCar per WhatsApp kontaktieren"
+                >
+                  <MessageCircle className="w-5 h-5" aria-hidden="true" />
+                  WhatsApp schreiben
+                </motion.a>
+              </motion.div>
+            </motion.div>
+
+          </motion.div>
+        </div>
+
+        {/* Scroll hint — decorative, hidden from screen readers */}
+        <motion.div
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 text-white/60 flex flex-col items-center gap-1 pointer-events-none"
+          animate={{ y: [0, 8, 0] }}
+          transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+          aria-hidden="true"
+        >
+          <span className="text-xs tracking-wide uppercase">Mehr entdecken</span>
+          <ChevronDown className="w-5 h-5" />
+        </motion.div>
+      </section>
+
+      {/* ── 2. STATS / TRUST BAR ── */}
+      <section className="py-14 bg-[#1a1a2e]" aria-label="Unsere Kennzahlen">
+        <div className="container mx-auto px-4">
+          <motion.dl
+            className="flex flex-wrap justify-center md:flex-nowrap md:divide-x md:divide-white/10 max-w-4xl mx-auto"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: '-60px' }}
+            variants={stagger}
+          >
+            {statsData.map((s) => (
+              <motion.div key={s.label} variants={fadeInUp} className="w-1/2 md:w-auto md:flex-1 py-4 md:py-0">
+                <CountUpStat {...s} />
+              </motion.div>
+            ))}
+          </motion.dl>
         </div>
       </section>
 
-      {/* 2. KURZVORSTELLUNG */}
-      <motion.section 
-        className="py-16 md:py-24 bg-gray-50"
+      {/* ── 3. KURZVORSTELLUNG ── */}
+      <motion.section
+        className="py-16 md:py-20 bg-gray-50"
         initial="hidden"
         whileInView="visible"
-        viewport={{ once: true, margin: "-100px" }}
+        viewport={{ once: true, margin: '-80px' }}
         variants={fadeInUp}
       >
         <div className="container mx-auto px-4 max-w-3xl text-center">
-          <h2 className="text-3xl md:text-4xl mb-6">Ihr Taxiunternehmen in Lörrach</h2>
-          <p className="text-lg text-gray-700 leading-relaxed">
-            Zuverlässiger Taxi- & Fahrdienst, der Tag & Nacht für Sie verfügbar ist. 
-            Wir bieten Ihnen persönlichen, pünktlichen und komfortablen Service – 
-            für Privatkunden, Senioren, Patienten und Geschäftsreisende.
+          <h2 className="text-3xl md:text-4xl font-bold mb-4">Ihr Taxiunternehmen in Lörrach</h2>
+          <div className="w-16 h-1 bg-[#FFC107] rounded mx-auto mb-6" />
+          <p className="text-lg text-gray-600 leading-relaxed">
+            Seit über 15 Jahren stehen wir für pünktlichen, freundlichen und komfortablen
+            Fahrdienst in Lörrach und Umgebung. Ob Krankenfahrt, Flughafentransfer oder
+            Schülerbeförderung – bei TaxiSpeedyCar sind Sie in den besten Händen.
           </p>
         </div>
       </motion.section>
 
-      {/* 3. LEISTUNGEN */}
-      <motion.section 
-        className="py-16 md:py-24"
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: "-100px" }}
-        variants={fadeInUp}
-      >
+      {/* ── 4. LEISTUNGEN ── */}
+      <section id="leistungen" className="py-16 md:py-24" aria-label="Unsere Leistungen">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl md:text-4xl text-center mb-12">Unsere Leistungen</h2>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-            {/* Krankenfahrten */}
-            <motion.div 
-              className="bg-white rounded-xl p-6 shadow-lg border border-gray-100 hover:shadow-2xl transition-shadow cursor-pointer"
-              whileHover={cardHover}
-            >
-              <div className="w-14 h-14 flex items-center justify-center mb-4">
-                <img src={medicalIcon} alt="Krankenfahrten" className="w-14 h-14 object-contain" />
-              </div>
-              <h3 className="text-xl mb-3">Krankenfahrten</h3>
-              <p className="text-gray-600">
-                Zuverlässige Fahrten zu Arztbesuchen, Therapien und Klinikaufenthalten. 
-                Pünktlich und komfortabel.
-              </p>
-            </motion.div>
+          <motion.div
+            className="text-center mb-14"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            variants={fadeInUp}
+          >
+            <h2 className="text-3xl md:text-4xl font-bold mb-3">Unsere Leistungen</h2>
+            <div className="w-16 h-1 bg-[#FFC107] rounded mx-auto mb-4" />
+            <p className="text-gray-500 max-w-xl mx-auto">
+              Professioneller Service für jeden Bedarf – privat und medizinisch
+            </p>
+          </motion.div>
 
-            {/* Dialysefahrten */}
-            <motion.div 
-              className="bg-white rounded-xl p-6 shadow-lg border border-gray-100 hover:shadow-2xl transition-shadow cursor-pointer"
-              whileHover={cardHover}
-            >
-              <div className="w-14 h-14 flex items-center justify-center mb-4">
-                <img src={medicalIcon} alt="Dialysefahrten" className="w-14 h-14 object-contain" />
-              </div>
-              <h3 className="text-xl mb-3">Dialysefahrten</h3>
-              <p className="text-gray-600">
-                Regelmäßige Fahrten zur Dialyse – verlässlich, termingerecht und mit besonderer Sorgfalt.
-              </p>
-            </motion.div>
+          <div className="max-w-6xl mx-auto space-y-14">
+            {serviceGroups.map((group) => (
+              <motion.div
+                key={group.category}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, margin: '-60px' }}
+                variants={stagger}
+              >
+                {/* Category header */}
+                <motion.div variants={fadeInUp} className="flex items-center gap-4 mb-6">
+                  <div>
+                    <h3 className="text-xl font-bold text-gray-900">{group.category}</h3>
+                    <p className="text-sm text-gray-400">{group.description}</p>
+                  </div>
+                  <div className="flex-1 h-px bg-gray-100" aria-hidden="true" />
+                </motion.div>
 
-            {/* Chemofahrten & Bestrahlungsfahrten */}
-            <motion.div 
-              className="bg-white rounded-xl p-6 shadow-lg border border-gray-100 hover:shadow-2xl transition-shadow cursor-pointer"
-              whileHover={cardHover}
-            >
-              <div className="w-14 h-14 flex items-center justify-center mb-4">
-                <img src={medicalIcon} alt="Chemo- & Bestrahlungsfahrten" className="w-14 h-14 object-contain" />
-              </div>
-              <h3 className="text-xl mb-3">Chemo- & Bestrahlungsfahrten</h3>
-              <p className="text-gray-600">
-                Einfühlsame Begleitung zu wichtigen medizinischen Behandlungen mit maximaler Vorsicht.
-              </p>
-            </motion.div>
+                {/* Cards */}
+                <ul className="grid grid-cols-1 md:grid-cols-3 gap-5 list-none">
+                  {group.items.map((svc) => (
+                    <motion.li key={svc.title} variants={fadeInUp}>
+                      <motion.article
+                        className="relative h-full bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col group
+                                   focus-within:ring-2 focus-within:ring-[#FFC107] focus-within:ring-offset-2"
+                        whileHover={cardHover}
+                        aria-label={svc.title}
+                      >
+                        {svc.badge && (
+                          <span
+                            className="absolute top-4 right-4 bg-[#FFC107] text-black text-xs font-bold px-2 py-1 rounded-full"
+                            aria-label={`Kategorie: ${svc.badge}`}
+                          >
+                            {svc.badge}
+                          </span>
+                        )}
 
-            {/* Schülerfahrten */}
-            <motion.div 
-              className="bg-white rounded-xl p-6 shadow-lg border border-gray-100 hover:shadow-2xl transition-shadow cursor-pointer"
-              whileHover={cardHover}
-            >
-              <div className="w-14 h-14 flex items-center justify-center mb-4">
-                <img src={studentIcon} alt="Schülerfahrten" className="w-14 h-14 object-contain" />
-              </div>
-              <h3 className="text-xl mb-3">Schülerfahrten</h3>
-              <p className="text-gray-600">
-                Sichere und zuverlässige Beförderung von Schülern zur Schule und zurück nach Hause.
-              </p>
-            </motion.div>
+                        <div className="w-14 h-14 flex items-center justify-center mb-4">
+                          {svc.icon}
+                        </div>
 
-            {/* Flughafentransfer */}
-            <motion.div 
-              className="bg-white rounded-xl p-6 shadow-lg border border-gray-100 hover:shadow-2xl transition-shadow cursor-pointer"
-              whileHover={cardHover}
-            >
-              <div className="w-14 h-14 flex items-center justify-center mb-4">
-                <img src={airplaneIcon} alt="Flughafentransfer" className="w-14 h-14 object-contain" />
-              </div>
-              <h3 className="text-xl mb-3">Flughafentransfer</h3>
-              <p className="text-gray-600">
-                Komfortable Fahrten zu allen großen Flughäfen – Basel, Zürich, Frankfurt und mehr.
-              </p>
-            </motion.div>
+                        <h4 className="text-base font-bold mb-2">{svc.title}</h4>
+                        <p className="text-gray-500 text-sm leading-relaxed flex-1">{svc.description}</p>
 
-            {/* Kurierfahrten */}
-            <motion.div 
-              className="bg-white rounded-xl p-6 shadow-lg border border-gray-100 hover:shadow-2xl transition-shadow cursor-pointer overflow-hidden"
-              whileHover={cardHover}
-            >
-              <div className="w-full h-32 mb-4 bg-gray-200 rounded-lg flex items-center justify-center">
-                <Package className="w-12 h-12 text-gray-400" />
-              </div>
-              <h3 className="text-xl mb-3">Kurierfahrten</h3>
-              <p className="text-gray-600">
-                Schnelle und sichere Kurier- und Transportfahrten für wichtige Dokumente und Pakete.
-              </p>
-            </motion.div>
-          </div>
-        </div>
-      </motion.section>
-
-      {/* 4. FAHRZEUGE & KOMFORT */}
-      <motion.section 
-        className="py-16 md:py-24 bg-gray-50"
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: "-100px" }}
-        variants={fadeInUp}
-      >
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl md:text-4xl text-center mb-12">Moderne & komfortable Fahrzeuge</h2>
-          
-          <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-            <div className="order-2 md:order-1">
-              <ul className="space-y-4">
-                <li className="flex items-start gap-3">
-                  <Check className="w-6 h-6 text-[#FFC107] flex-shrink-0 mt-1" />
-                  <span className="text-lg">Mercedes E-Klasse und moderne Fahrzeuge</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <Check className="w-6 h-6 text-[#FFC107] flex-shrink-0 mt-1" />
-                  <span className="text-lg">Komfortabel & stets gepflegt</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <Check className="w-6 h-6 text-[#FFC107] flex-shrink-0 mt-1" />
-                  <span className="text-lg">Klimatisiert & geräumig</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <Check className="w-6 h-6 text-[#FFC107] flex-shrink-0 mt-1" />
-                  <span className="text-lg">Ideal für lange & medizinische Fahrten</span>
-                </li>
-              </ul>
-            </div>
-            
-            <div className="order-1 md:order-2 rounded-xl overflow-hidden shadow-xl">
-              <ImageWithFallback
-                src="https://images.unsplash.com/photo-1745944190163-c500fc005c38?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtZXJjZWRlcyUyMGx1eHVyeSUyMGludGVyaW9yfGVufDF8fHx8MTc2Njc2NTMwN3ww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral"
-                alt="Mercedes E-Klasse Innenraum"
-                className="w-full h-full object-cover"
-              />
-            </div>
-          </div>
-        </div>
-      </motion.section>
-
-      {/* 5. ZAHLUNG & SERVICE */}
-      <section className="py-16 md:py-24">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl md:text-4xl text-center mb-12">Bequem bezahlen</h2>
-          
-          <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="text-center p-6 bg-gray-50 rounded-xl">
-              <div className="w-16 h-16 bg-[#FFC107]/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <CreditCard className="w-8 h-8 text-[#FFC107]" />
-              </div>
-              <h3 className="text-lg mb-2">Bargeldlos</h3>
-              <p className="text-gray-600">In jedem Fahrzeug möglich</p>
-            </div>
-            
-            <div className="text-center p-6 bg-gray-50 rounded-xl">
-              <div className="w-16 h-16 bg-[#FFC107]/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Phone className="w-8 h-8 text-[#FFC107]" />
-              </div>
-              <h3 className="text-lg mb-2">Barzahlung</h3>
-              <p className="text-gray-600">Selbstverständlich möglich</p>
-            </div>
-            
-            <div className="text-center p-6 bg-gray-50 rounded-xl">
-              <div className="w-16 h-16 bg-[#FFC107]/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <MessageCircle className="w-8 h-8 text-[#FFC107]" />
-              </div>
-              <h3 className="text-lg mb-2">Einfache Bestellung</h3>
-              <p className="text-gray-600">Per Telefon & WhatsApp</p>
-            </div>
+                        {/* Always-visible CTA — links to contact, keyboard & mobile accessible */}
+                        <a
+                          href="#kontakt"
+                          className="mt-5 inline-flex items-center gap-1.5 text-[#FFC107] text-sm font-semibold
+                                     translate-y-1 opacity-60 group-hover:opacity-100 group-hover:translate-y-0
+                                     focus:opacity-100 focus:translate-y-0 transition-all duration-200
+                                     outline-none"
+                          aria-label={`${svc.title} jetzt buchen`}
+                        >
+                          <Phone className="w-3.5 h-3.5" aria-hidden="true" />
+                          Jetzt buchen
+                        </a>
+                      </motion.article>
+                    </motion.li>
+                  ))}
+                </ul>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 6. STANDORT & EINSATZGEBIET */}
+      {/* ── 5. BEWERTUNGEN ── */}
+      <section id="bewertungen" className="py-16 md:py-24 bg-gray-50">
+        <div className="container mx-auto px-4">
+          <motion.div
+            className="text-center mb-12"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            variants={fadeInUp}
+          >
+            <h2 className="text-3xl md:text-4xl font-bold mb-3">Was unsere Kunden sagen</h2>
+            <div className="w-16 h-1 bg-[#FFC107] rounded mx-auto mb-4" />
+            <div className="flex items-center justify-center gap-1">
+              {[...Array(5)].map((_, i) => (
+                <Star key={i} className="w-5 h-5 fill-[#FFC107] text-[#FFC107]" />
+              ))}
+              <span className="ml-2 text-gray-600 font-medium">4,9 / 5,0</span>
+            </div>
+          </motion.div>
+
+          <motion.div
+            className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            variants={stagger}
+          >
+            {testimonials.map((t) => (
+              <motion.div
+                key={t.name}
+                className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100"
+                variants={fadeInUp}
+                whileHover={{ y: -4, transition: { duration: 0.2 } }}
+              >
+                <div className="flex gap-1 mb-3">
+                  {[...Array(t.stars)].map((_, i) => (
+                    <Star key={i} className="w-4 h-4 fill-[#FFC107] text-[#FFC107]" />
+                  ))}
+                </div>
+                <p className="text-gray-600 text-sm leading-relaxed mb-4">"{t.text}"</p>
+                <p className="font-bold text-sm">{t.name}</p>
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ── 6. FAHRZEUGE ── */}
+      <section id="fahrzeuge" className="py-16 md:py-24">
+        <div className="container mx-auto px-4">
+          <motion.div
+            className="text-center mb-12"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            variants={fadeInUp}
+          >
+            <h2 className="text-3xl md:text-4xl font-bold mb-3">Moderne & komfortable Fahrzeuge</h2>
+            <div className="w-16 h-1 bg-[#FFC107] rounded mx-auto" />
+          </motion.div>
+
+          <motion.div
+            className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-center"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            variants={stagger}
+          >
+            <motion.div variants={fadeInUp} className="order-2 md:order-1 space-y-4">
+              {[
+                'Mercedes E-Klasse und moderne Fahrzeuge',
+                'Komfortabel & stets gepflegt',
+                'Klimatisiert & geräumig',
+                'Ideal für lange & medizinische Fahrten',
+                'Regelmäßig gewartet und desinfiziert',
+              ].map((item) => (
+                <div key={item} className="flex items-start gap-3">
+                  <div className="w-6 h-6 bg-[#FFC107]/15 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <Check className="w-4 h-4 text-[#FFC107]" />
+                  </div>
+                  <span className="text-gray-700">{item}</span>
+                </div>
+              ))}
+            </motion.div>
+
+            <motion.div variants={fadeInUp} className="order-1 md:order-2 rounded-2xl overflow-hidden shadow-2xl">
+              <ImageWithFallback
+                src="https://images.unsplash.com/photo-1745944190163-c500fc005c38?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtZXJjZWRlcyUyMGx1eHVyeSUyMGludGVyaW9yfGVufDF8fHx8MTc2Njc2NTMwN3ww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral"
+                alt="Mercedes E-Klasse Innenraum"
+                className="w-full h-72 md:h-96 object-cover"
+              />
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ── 7. ZAHLUNG ── */}
       <section className="py-16 md:py-24 bg-gray-50">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl md:text-4xl text-center mb-12">Unser Standort</h2>
-          
-          <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="bg-white p-8 rounded-xl shadow-lg">
-              <div className="flex items-start gap-3 mb-6">
-                <MapPin className="w-6 h-6 text-[#FFC107] flex-shrink-0 mt-1" />
+          <motion.div
+            className="text-center mb-12"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            variants={fadeInUp}
+          >
+            <h2 className="text-3xl md:text-4xl font-bold mb-3">Bequem bezahlen</h2>
+            <div className="w-16 h-1 bg-[#FFC107] rounded mx-auto" />
+          </motion.div>
+
+          <motion.div
+            className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            variants={stagger}
+          >
+            {[
+              { icon: <CreditCard className="w-8 h-8 text-[#FFC107]" />, title: 'Kartenzahlung', sub: 'EC- & Kreditkarte in jedem Fahrzeug' },
+              { icon: <Banknote className="w-8 h-8 text-[#FFC107]" />, title: 'Barzahlung', sub: 'Selbstverständlich möglich' },
+              { icon: <MessageCircle className="w-8 h-8 text-[#FFC107]" />, title: 'Einfach buchen', sub: 'Per Telefon & WhatsApp' },
+            ].map((item) => (
+              <motion.div
+                key={item.title}
+                className="text-center p-8 bg-white rounded-2xl border border-gray-100 shadow-sm"
+                variants={fadeInUp}
+                whileHover={{ y: -4, transition: { duration: 0.2 } }}
+              >
+                <div className="w-16 h-16 bg-[#FFC107]/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                  {item.icon}
+                </div>
+                <h3 className="text-lg font-bold mb-2">{item.title}</h3>
+                <p className="text-gray-500 text-sm">{item.sub}</p>
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ── 8. STANDORT ── */}
+      <section className="py-16 md:py-24">
+        <div className="container mx-auto px-4">
+          <motion.div
+            className="text-center mb-12"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            variants={fadeInUp}
+          >
+            <h2 className="text-3xl md:text-4xl font-bold mb-3">Unser Standort</h2>
+            <div className="w-16 h-1 bg-[#FFC107] rounded mx-auto" />
+          </motion.div>
+
+          <motion.div
+            className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            variants={stagger}
+          >
+            <motion.div variants={fadeInUp} className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 space-y-6">
+              <div className="flex items-start gap-4">
+                <div className="w-10 h-10 bg-[#FFC107]/15 rounded-xl flex items-center justify-center flex-shrink-0">
+                  <MapPin className="w-5 h-5 text-[#FFC107]" />
+                </div>
                 <div>
-                  <h3 className="text-xl mb-2">Adresse</h3>
-                  <p className="text-gray-700">
+                  <h3 className="font-bold text-lg mb-1">Adresse</h3>
+                  <p className="text-gray-600">
                     Tumringerstraße 270<br />
                     79539 Lörrach<br />
                     Deutschland
                   </p>
                 </div>
               </div>
-              
-              <div className="border-t border-gray-200 pt-6">
-                <p className="text-lg">
-                  <strong>Einsatzgebiet:</strong><br />
-                  Lörrach & Umgebung<br />
-                  <span className="text-gray-600">Fernfahrten auf Anfrage</span>
-                </p>
+
+              <div className="border-t border-gray-100 pt-6 flex items-start gap-4">
+                <div className="w-10 h-10 bg-[#FFC107]/15 rounded-xl flex items-center justify-center flex-shrink-0">
+                  <Navigation className="w-5 h-5 text-[#FFC107]" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-lg mb-1">Einsatzgebiet</h3>
+                  <p className="text-gray-600">Lörrach & Umgebung</p>
+                  <p className="text-gray-400 text-sm">Fernfahrten auf Anfrage</p>
+                </div>
               </div>
-            </div>
-            
-            <div className="bg-gray-200 rounded-xl overflow-hidden h-[400px] flex items-center justify-center">
-              <div className="text-center p-8">
-                <MapPin className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                <p className="text-gray-600">
-                  Google Maps Integration<br />
-                  Tumringerstraße 270, 79539 Lörrach
-                </p>
-              </div>
-            </div>
-          </div>
+
+              <a
+                href="https://maps.google.com/?q=Tumringerstraße+270,+79539+Lörrach"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 text-[#FFC107] font-semibold text-sm hover:underline"
+              >
+                <MapPin className="w-4 h-4" /> In Google Maps öffnen
+              </a>
+            </motion.div>
+
+            <motion.div variants={fadeInUp} className="rounded-2xl overflow-hidden shadow-xl h-[380px]">
+              <iframe
+                title="TaxiSpeedyCar Standort"
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2695.6!2d7.660!3d47.615!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4791b5a1234abcde%3A0x0!2sTumringerstra%C3%9Fe+270%2C+79539+L%C3%B6rrach!5e0!3m2!1sde!2sde!4v1700000000000"
+                width="100%"
+                height="100%"
+                style={{ border: 0 }}
+                allowFullScreen
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </motion.div>
+          </motion.div>
         </div>
       </section>
 
-      {/* 7. KONTAKT / BESTELLUNG */}
-      <section className="py-16 md:py-24 bg-gradient-to-br from-[#1e3a8a] to-[#1e40af] text-white">
+      {/* ── 9. KONTAKT / BUCHUNG ── */}
+      <section id="kontakt" className="py-16 md:py-24 bg-[#1a1a2e] text-white">
         <div className="container mx-auto px-4">
-          <h2 className="text-3xl md:text-4xl text-center mb-12">Jetzt Taxi bestellen</h2>
-          
-          <div className="max-w-3xl mx-auto space-y-12">
-            {/* Kontaktinformationen */}
-            <div className="space-y-6">
-              <h3 className="text-2xl mb-6">Kontaktieren Sie uns</h3>
-              
-              <a 
-                href="tel:07621642264" 
-                className="flex items-center gap-4 p-4 bg-white/10 backdrop-blur-sm rounded-lg hover:bg-white/20 transition-colors border border-white/20"
-              >
-                <div className="w-12 h-12 bg-[#FFC107] rounded-full flex items-center justify-center flex-shrink-0">
-                  <Phone className="w-6 h-6 text-black" />
-                </div>
-                <div>
-                  <p className="text-sm text-gray-300">Telefon</p>
-                  <p className="text-xl">07621 64 2 64</p>
-                </div>
-              </a>
-              
-              <a 
-                href="https://wa.me/4917257009865" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="flex items-center gap-4 p-4 bg-white/10 backdrop-blur-sm rounded-lg hover:bg-white/20 transition-colors border border-white/20"
-              >
-                <div className="w-12 h-12 bg-[#25D366] rounded-full flex items-center justify-center flex-shrink-0">
-                  <MessageCircle className="w-6 h-6 text-white" />
-                </div>
-                <div>
-                  <p className="text-sm text-gray-300">WhatsApp</p>
-                  <p className="text-xl">+49 172 570 9865</p>
-                </div>
-              </a>
-              
-              <a 
-                href="mailto:info@taxispeedycar.de" 
-                className="flex items-center gap-4 p-4 bg-white/10 backdrop-blur-sm rounded-lg hover:bg-white/20 transition-colors border border-white/20"
-              >
-                <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center flex-shrink-0">
-                  <Mail className="w-6 h-6 text-white" />
-                </div>
-                <div>
-                  <p className="text-sm text-gray-300">E-Mail</p>
-                  <p className="text-xl">info@taxispeedycar.de</p>
-                </div>
-              </a>
-            </div>
-            
-            {/* Kontaktformular */}
-            <div>
-              <h3 className="text-2xl mb-6">Fahrt anfragen</h3>
+          <motion.div
+            className="text-center mb-12"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            variants={fadeInUp}
+          >
+            <h2 className="text-3xl md:text-4xl font-bold mb-3">Jetzt Taxi buchen</h2>
+            <div className="w-16 h-1 bg-[#FFC107] rounded mx-auto mb-4" />
+            <p className="text-gray-400">Schnell, einfach und zuverlässig</p>
+          </motion.div>
+
+          <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12">
+
+            {/* Kontaktmethoden */}
+            <motion.div
+              className="space-y-4"
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              variants={stagger}
+            >
+              <motion.h3 variants={fadeInUp} className="text-xl font-bold mb-6">Direkter Kontakt</motion.h3>
+
+              {[
+                { href: 'tel:0762164264', icon: <Phone className="w-6 h-6 text-black" />, bg: 'bg-[#FFC107]', label: 'Telefon', value: '07621 64 2 64', desc: 'Sofort erreichbar – 24/7' },
+                { href: 'https://wa.me/491725709865', icon: <MessageCircle className="w-6 h-6 text-white" />, bg: 'bg-[#25D366]', label: 'WhatsApp', value: '+49 172 5709865', desc: 'Schnelle Antwort garantiert' },
+                { href: 'mailto:info@taxispeedycar.de', icon: <Mail className="w-6 h-6 text-white" />, bg: 'bg-white/20', label: 'E-Mail', value: 'info@taxispeedycar.de', desc: 'Für ausführliche Anfragen' },
+              ].map((c) => (
+                <motion.a
+                  key={c.label}
+                  href={c.href}
+                  target={c.href.startsWith('http') ? '_blank' : undefined}
+                  rel={c.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  className="flex items-center gap-4 p-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl transition-colors group"
+                  variants={fadeInUp}
+                  whileHover={{ x: 4, transition: { duration: 0.15 } }}
+                >
+                  <div className={`w-12 h-12 ${c.bg} rounded-full flex items-center justify-center flex-shrink-0`}>
+                    {c.icon}
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-xs text-gray-400">{c.label}</p>
+                    <p className="text-lg font-semibold">{c.value}</p>
+                    <p className="text-xs text-gray-400">{c.desc}</p>
+                  </div>
+                </motion.a>
+              ))}
+            </motion.div>
+
+            {/* Buchungsformular */}
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              variants={fadeInUp}
+            >
+              <h3 className="text-xl font-bold mb-6">Fahrt anfragen</h3>
+
+              <AnimatePresence>
+                {submitted && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    className="mb-4 p-4 bg-green-500/20 border border-green-400/30 rounded-xl text-green-300 text-sm"
+                  >
+                    ✓ Ihre Anfrage wurde gesendet. Wir melden uns schnellstmöglich!
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
               <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <label htmlFor="name" className="block text-sm mb-2">Name</label>
-                  <input
-                    type="text"
-                    id="name"
-                    required
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full px-4 py-3 rounded-lg bg-white/10 backdrop-blur-sm border border-white/20 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
-                    placeholder="Ihr Name"
-                  />
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs text-gray-400 mb-1">Name *</label>
+                    <input
+                      type="text" required
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      className="w-full px-3 py-2.5 rounded-lg bg-white/8 border border-white/15 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#FFC107] text-sm"
+                      placeholder="Ihr Name"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-gray-400 mb-1">Telefon *</label>
+                    <input
+                      type="tel" required
+                      value={formData.phone}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      className="w-full px-3 py-2.5 rounded-lg bg-white/8 border border-white/15 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#FFC107] text-sm"
+                      placeholder="+49..."
+                    />
+                  </div>
                 </div>
-                
+
                 <div>
-                  <label htmlFor="email" className="block text-sm mb-2">E-Mail</label>
+                  <label className="block text-xs text-gray-400 mb-1">E-Mail</label>
                   <input
                     type="email"
-                    id="email"
-                    required
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full px-4 py-3 rounded-lg bg-white/10 backdrop-blur-sm border border-white/20 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-[#FFC107]"
-                    placeholder="Ihre E-Mail-Adresse"
+                    className="w-full px-3 py-2.5 rounded-lg bg-white/8 border border-white/15 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#FFC107] text-sm"
+                    placeholder="Ihre E-Mail (optional)"
                   />
                 </div>
-                
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs text-gray-400 mb-1">Abfahrtsort *</label>
+                    <input
+                      type="text" required
+                      value={formData.from}
+                      onChange={(e) => setFormData({ ...formData, from: e.target.value })}
+                      className="w-full px-3 py-2.5 rounded-lg bg-white/8 border border-white/15 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#FFC107] text-sm"
+                      placeholder="Von wo?"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-gray-400 mb-1">Zielort *</label>
+                    <input
+                      type="text" required
+                      value={formData.to}
+                      onChange={(e) => setFormData({ ...formData, to: e.target.value })}
+                      className="w-full px-3 py-2.5 rounded-lg bg-white/8 border border-white/15 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#FFC107] text-sm"
+                      placeholder="Wohin?"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-xs text-gray-400 mb-1">Datum *</label>
+                    <input
+                      type="date" required
+                      value={formData.date}
+                      onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                      className="w-full px-3 py-2.5 rounded-lg bg-white/8 border border-white/15 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#FFC107] text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-gray-400 mb-1">Uhrzeit *</label>
+                    <input
+                      type="time" required
+                      value={formData.time}
+                      onChange={(e) => setFormData({ ...formData, time: e.target.value })}
+                      className="w-full px-3 py-2.5 rounded-lg bg-white/8 border border-white/15 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#FFC107] text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-gray-400 mb-1">Personen</label>
+                    <select
+                      value={formData.passengers}
+                      onChange={(e) => setFormData({ ...formData, passengers: e.target.value })}
+                      className="w-full px-3 py-2.5 rounded-lg bg-[#1a1a2e] border border-white/15 text-white focus:outline-none focus:ring-2 focus:ring-[#FFC107] text-sm"
+                    >
+                      {['1','2','3','4','5','6+'].map(n => <option key={n} value={n}>{n}</option>)}
+                    </select>
+                  </div>
+                </div>
+
                 <div>
-                  <label htmlFor="message" className="block text-sm mb-2">Nachricht</label>
+                  <label className="block text-xs text-gray-400 mb-1">Hinweise (optional)</label>
                   <textarea
-                    id="message"
-                    required
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    rows={4}
-                    className="w-full px-4 py-3 rounded-lg bg-white/10 backdrop-blur-sm border border-white/20 text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-[#FFC107] resize-none"
-                    placeholder="Ihre Nachricht (z.B. Abholort, Zielort, Datum, Uhrzeit)"
+                    rows={3}
+                    className="w-full px-3 py-2.5 rounded-lg bg-white/8 border border-white/15 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#FFC107] resize-none text-sm"
+                    placeholder="Besondere Wünsche, Rollstuhl, Gepäck, ..."
                   />
                 </div>
-                
-                <button
+
+                <motion.button
                   type="submit"
-                  className="w-full bg-[#FFC107] text-black px-6 py-4 rounded-lg text-lg hover:bg-[#FFB300] transition-colors shadow-lg"
+                  className="w-full bg-[#FFC107] text-black px-6 py-4 rounded-xl text-base font-bold shadow-lg shadow-yellow-500/20 hover:bg-[#FFB300] transition-colors"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
                 >
-                  Fahrt anfragen
-                </button>
+                  Fahrt anfragen – kostenlos & unverbindlich
+                </motion.button>
               </form>
-            </div>
+            </motion.div>
           </div>
         </div>
       </section>
 
-      {/* 8. FOOTER */}
-      <footer className="bg-gray-900 text-gray-300 py-12">
+      {/* ── 10. FOOTER ── */}
+      <footer className="bg-gray-950 text-gray-400 py-10">
         <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto text-center">
-            <div className="flex items-center justify-center gap-2 mb-4">
-              <Car className="w-8 h-8 text-[#FFC107]" />
-              <span className="text-2xl text-white">TaxiSpeedyCar</span>
+          <div className="max-w-5xl mx-auto">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-8">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 bg-[#FFC107] rounded-lg flex items-center justify-center">
+                  <Car className="w-5 h-5 text-black" />
+                </div>
+                <span className="text-xl font-bold text-white">TaxiSpeedyCar</span>
+              </div>
+              <p className="text-sm text-center">Tumringerstraße 270 · 79539 Lörrach · <a href="tel:0762164264" className="text-[#FFC107] hover:underline">07621 64 2 64</a></p>
+              <div className="flex gap-4 text-sm">
+                <a href="tel:0762164264" className="hover:text-white transition-colors flex items-center gap-1"><Phone className="w-4 h-4" /></a>
+                <a href="https://wa.me/491725709865" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors flex items-center gap-1"><MessageCircle className="w-4 h-4" /></a>
+                <a href="mailto:info@taxispeedycar.de" className="hover:text-white transition-colors flex items-center gap-1"><Mail className="w-4 h-4" /></a>
+              </div>
             </div>
-            <p className="text-lg mb-6">24/7 erreichbar – Tag & Nacht</p>
-            
-            <div className="flex flex-wrap justify-center gap-6 mb-8">
-              <a href="#impressum" className="hover:text-white transition-colors">
-                Impressum
-              </a>
-              <a href="#datenschutz" className="hover:text-white transition-colors">
-                Datenschutz
-              </a>
-              <a href="#sitemap" className="hover:text-white transition-colors">
-                Sitemap
-              </a>
-            </div>
-            
-            <div className="border-t border-gray-700 pt-6">
-              <p className="text-sm text-gray-400">
-                © {new Date().getFullYear()} TaxiSpeedyCar Lörrach. Alle Rechte vorbehalten.
-              </p>
+
+            <div className="border-t border-gray-800 pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
+              <p>© {new Date().getFullYear()} TaxiSpeedyCar Lörrach. Alle Rechte vorbehalten.</p>
+              <div className="flex gap-6">
+                <a href="mailto:info@taxispeedycar.de?subject=Impressum-Anfrage" className="hover:text-white transition-colors">Impressum</a>
+                <a href="mailto:info@taxispeedycar.de?subject=Datenschutz-Anfrage" className="hover:text-white transition-colors">Datenschutz</a>
+              </div>
             </div>
           </div>
         </div>
       </footer>
 
-      {/* Sticky Mobile CTA */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white shadow-lg p-4 z-40 md:hidden border-t border-gray-200">
+      {/* ── MOBILE STICKY CTA ── */}
+      <div
+        className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md shadow-2xl p-3 z-40 md:hidden border-t border-gray-100"
+        aria-label="Schnellkontakt"
+      >
         <div className="flex gap-3">
-          <motion.a 
-            href="tel:07621642264" 
-            className="flex-1 flex items-center justify-center gap-2 bg-[#FFC107] text-black px-6 py-3 rounded-lg shadow-md"
+          <motion.a
+            href="tel:0762164264"
+            className="flex-1 flex items-center justify-center gap-2 bg-[#FFC107] text-black px-4 py-3 rounded-xl font-bold text-sm shadow-md"
             whileHover={buttonHover}
-            whileTap={{ scale: 0.98 }}
+            whileTap={{ scale: 0.97 }}
+            aria-label="TaxiSpeedyCar anrufen: 07621 64 2 64"
           >
-            <Phone className="w-5 h-5" />
-            <span>Anrufen</span>
+            <Phone className="w-4 h-4" aria-hidden="true" />
+            Anrufen
           </motion.a>
-          <motion.a 
-            href="https://wa.me/4917257009865" 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="flex-1 flex items-center justify-center gap-2 bg-[#25D366] text-white px-6 py-3 rounded-lg shadow-md"
-            whileHover={buttonHover}
-            whileTap={{ scale: 0.98 }}
-            animate={{
-              scale: [1, 1.04, 1],
-            }}
-            transition={{
-              duration: 1.2,
-              repeat: Infinity,
-              repeatDelay: 3,
-              ease: 'easeInOut'
-            }}
+
+          {/* Pulse wrapper — keeps animation separate from hover/tap */}
+          <motion.div
+            className="flex-1"
+            animate={{ scale: [1, 1.03, 1] }}
+            transition={{ duration: 1.4, repeat: Infinity, repeatDelay: 3, ease: 'easeInOut' }}
           >
-            <MessageCircle className="w-5 h-5" />
-            <span>WhatsApp</span>
-          </motion.a>
+            <motion.a
+              href="https://wa.me/491725709865"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex w-full items-center justify-center gap-2 bg-[#25D366] text-white px-4 py-3 rounded-xl font-bold text-sm shadow-md"
+              whileHover={buttonHover}
+              whileTap={{ scale: 0.97 }}
+              aria-label="TaxiSpeedyCar per WhatsApp kontaktieren"
+            >
+              <MessageCircle className="w-4 h-4" aria-hidden="true" />
+              WhatsApp
+            </motion.a>
+          </motion.div>
         </div>
       </div>
+
     </div>
   );
 }
