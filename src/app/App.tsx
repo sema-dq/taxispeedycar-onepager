@@ -118,18 +118,52 @@ const testimonials = [
     name: 'Maria S.',
     text: 'Absolut zuverlässig! Seit zwei Jahren fahre ich regelmäßig zur Dialyse – der Fahrer ist immer pünktlich und sehr freundlich.',
     stars: 5,
+    source: 'Google',
+    date: 'März 2025',
   },
   {
     name: 'Klaus M.',
     text: 'Flughafentransfer nach Basel hat super geklappt. Komfortables Fahrzeug, faire Preise – klare Empfehlung!',
     stars: 5,
+    source: 'Google',
+    date: 'Januar 2025',
   },
   {
     name: 'Petra L.',
     text: 'Meine Mutter wird jeden Mittwoch zur Chemotherapie gebracht. TaxiSpeedyCar ist einfühlsam und verlässlich. Danke!',
     stars: 5,
+    source: 'Google',
+    date: 'Februar 2025',
   },
 ];
+
+const avatarPalette = [
+  'bg-blue-500', 'bg-violet-500', 'bg-emerald-500', 'bg-orange-500',
+];
+function getAvatarColor(name: string) {
+  return avatarPalette[name.charCodeAt(0) % avatarPalette.length];
+}
+function getInitials(name: string) {
+  return name.split(' ').map((n) => n[0]).join('').toUpperCase();
+}
+
+function StarRating({ count, max = 5 }: { count: number; max?: number }) {
+  return (
+    <span
+      role="img"
+      aria-label={`${count} von ${max} Sternen`}
+      className="flex gap-0.5"
+    >
+      {[...Array(max)].map((_, i) => (
+        <Star
+          key={i}
+          className={`w-4 h-4 ${i < count ? 'fill-[#FFC107] text-[#FFC107]' : 'text-gray-200 fill-gray-200'}`}
+          aria-hidden="true"
+        />
+      ))}
+    </span>
+  );
+}
 
 function CountUpStat({
   target, suffix, label, icon, decimals = 0, isStatic = false,
@@ -627,7 +661,7 @@ export default function App() {
       </section>
 
       {/* ── 5. BEWERTUNGEN ── */}
-      <section id="bewertungen" className="py-16 md:py-24 bg-gray-50">
+      <section id="bewertungen" className="py-16 md:py-24 bg-gray-50" aria-label="Kundenbewertungen">
         <div className="container mx-auto px-4">
           <motion.div
             className="text-center mb-12"
@@ -638,38 +672,67 @@ export default function App() {
           >
             <h2 className="text-3xl md:text-4xl font-bold mb-3">Was unsere Kunden sagen</h2>
             <div className="w-16 h-1 bg-[#FFC107] rounded mx-auto mb-4" />
-            <div className="flex items-center justify-center gap-1">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} className="w-5 h-5 fill-[#FFC107] text-[#FFC107]" />
-              ))}
-              <span className="ml-2 text-gray-600 font-medium">4,9 / 5,0</span>
+            <div className="flex items-center justify-center gap-2">
+              <StarRating count={5} />
+              <span className="text-gray-600 font-medium">4,9 / 5,0</span>
+              <span className="text-gray-400 text-sm">(Google Bewertungen)</span>
             </div>
           </motion.div>
 
-          <motion.div
-            className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto"
+          <motion.ul
+            className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto list-none"
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
             variants={stagger}
+            aria-label="Kundenstimmen"
           >
             {testimonials.map((t) => (
-              <motion.div
-                key={t.name}
-                className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100"
-                variants={fadeInUp}
-                whileHover={{ y: -4, transition: { duration: 0.2 } }}
-              >
-                <div className="flex gap-1 mb-3">
-                  {[...Array(t.stars)].map((_, i) => (
-                    <Star key={i} className="w-4 h-4 fill-[#FFC107] text-[#FFC107]" />
-                  ))}
-                </div>
-                <p className="text-gray-600 text-sm leading-relaxed mb-4">"{t.text}"</p>
-                <p className="font-bold text-sm">{t.name}</p>
-              </motion.div>
+              <motion.li key={t.name} variants={fadeInUp}>
+                <motion.blockquote
+                  className="relative h-full bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col overflow-hidden"
+                  whileHover={{ y: -4, transition: { duration: 0.2 } }}
+                >
+                  {/* Decorative large quote mark */}
+                  <span
+                    className="absolute top-3 right-5 text-7xl font-serif text-[#FFC107]/10 leading-none select-none pointer-events-none"
+                    aria-hidden="true"
+                  >
+                    "
+                  </span>
+
+                  {/* Stars */}
+                  <div className="mb-3">
+                    <StarRating count={t.stars} />
+                  </div>
+
+                  {/* Quote text */}
+                  <p className="text-gray-600 text-sm leading-relaxed flex-1 mb-5">
+                    {t.text}
+                  </p>
+
+                  {/* Footer: avatar + name + source */}
+                  <footer className="flex items-center justify-between gap-3 pt-4 border-t border-gray-50">
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={`w-9 h-9 rounded-full ${getAvatarColor(t.name)} flex items-center justify-center text-white text-xs font-bold flex-shrink-0`}
+                        aria-hidden="true"
+                      >
+                        {getInitials(t.name)}
+                      </div>
+                      <div>
+                        <cite className="text-sm font-bold not-italic">{t.name}</cite>
+                        <p className="text-xs text-gray-400">{t.date}</p>
+                      </div>
+                    </div>
+                    <span className="text-xs text-gray-400 bg-gray-50 px-2 py-1 rounded-full border border-gray-100 flex-shrink-0">
+                      {t.source}
+                    </span>
+                  </footer>
+                </motion.blockquote>
+              </motion.li>
             ))}
-          </motion.div>
+          </motion.ul>
         </div>
       </section>
 
