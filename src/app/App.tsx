@@ -1166,7 +1166,7 @@ export default function App() {
       </section>
 
       {/* ── 9. KONTAKT / BUCHUNG ── */}
-      <section id="kontakt" className="py-16 md:py-24 bg-[#1a1a2e] text-white">
+      <section id="kontakt" className="py-16 md:py-24 bg-[#1a1a2e] text-white" aria-label="Kontakt und Fahrtbuchung">
         <div className="container mx-auto px-4">
           <motion.div
             className="text-center mb-12"
@@ -1193,9 +1193,9 @@ export default function App() {
               <motion.h3 variants={fadeInUp} className="text-xl font-bold mb-6">Direkter Kontakt</motion.h3>
 
               {[
-                { href: 'tel:0762164264', icon: <Phone className="w-6 h-6 text-black" />, bg: 'bg-[#FFC107]', label: 'Telefon', value: '07621 64 2 64', desc: 'Sofort erreichbar – 24/7' },
-                { href: 'https://wa.me/491725709865', icon: <MessageCircle className="w-6 h-6 text-white" />, bg: 'bg-[#25D366]', label: 'WhatsApp', value: '+49 172 5709865', desc: 'Schnelle Antwort garantiert' },
-                { href: 'mailto:info@taxispeedycar.de', icon: <Mail className="w-6 h-6 text-white" />, bg: 'bg-white/20', label: 'E-Mail', value: 'info@taxispeedycar.de', desc: 'Für ausführliche Anfragen' },
+                { href: 'tel:0762164264', icon: <Phone className="w-6 h-6 text-black" aria-hidden="true" />, bg: 'bg-[#FFC107]', label: 'Telefon', value: '07621 64 2 64', desc: 'Sofort erreichbar – 24/7' },
+                { href: 'https://wa.me/491725709865', icon: <MessageCircle className="w-6 h-6 text-white" aria-hidden="true" />, bg: 'bg-[#25D366]', label: 'WhatsApp', value: '+49 172 5709865', desc: 'Schnelle Antwort garantiert' },
+                { href: 'mailto:info@taxispeedycar.de', icon: <Mail className="w-6 h-6 text-white" aria-hidden="true" />, bg: 'bg-white/20', label: 'E-Mail', value: 'info@taxispeedycar.de', desc: 'Für ausführliche Anfragen' },
               ].map((c) => (
                 <motion.a
                   key={c.label}
@@ -1205,8 +1205,9 @@ export default function App() {
                   className="flex items-center gap-4 p-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl transition-colors group"
                   variants={fadeInUp}
                   whileHover={{ x: 4, transition: { duration: 0.15 } }}
+                  aria-label={`${c.label}: ${c.value}`}
                 >
-                  <div className={`w-12 h-12 ${c.bg} rounded-full flex items-center justify-center flex-shrink-0`}>
+                  <div className={`w-12 h-12 ${c.bg} rounded-full flex items-center justify-center flex-shrink-0`} aria-hidden="true">
                     {c.icon}
                   </div>
                   <div className="flex-1">
@@ -1230,6 +1231,8 @@ export default function App() {
               <AnimatePresence>
                 {submitted && (
                   <motion.div
+                    role="alert"
+                    aria-live="polite"
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
@@ -1240,12 +1243,18 @@ export default function App() {
                 )}
               </AnimatePresence>
 
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form
+                onSubmit={handleSubmit}
+                className="space-y-4"
+                aria-label="Fahrt anfragen"
+                noValidate
+              >
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs text-gray-400 mb-1">Name *</label>
+                    <label htmlFor="f-name" className="block text-xs text-gray-400 mb-1">Name *</label>
                     <input
-                      type="text" required
+                      id="f-name" type="text" required
+                      autoComplete="name"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       className="w-full px-3 py-2.5 rounded-lg bg-white/8 border border-white/15 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#FFC107] text-sm"
@@ -1253,9 +1262,10 @@ export default function App() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs text-gray-400 mb-1">Telefon *</label>
+                    <label htmlFor="f-phone" className="block text-xs text-gray-400 mb-1">Telefon *</label>
                     <input
-                      type="tel" required
+                      id="f-phone" type="tel" required
+                      autoComplete="tel"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                       className="w-full px-3 py-2.5 rounded-lg bg-white/8 border border-white/15 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#FFC107] text-sm"
@@ -1265,9 +1275,10 @@ export default function App() {
                 </div>
 
                 <div>
-                  <label className="block text-xs text-gray-400 mb-1">E-Mail</label>
+                  <label htmlFor="f-email" className="block text-xs text-gray-400 mb-1">E-Mail</label>
                   <input
-                    type="email"
+                    id="f-email" type="email"
+                    autoComplete="email"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     className="w-full px-3 py-2.5 rounded-lg bg-white/8 border border-white/15 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#FFC107] text-sm"
@@ -1277,9 +1288,10 @@ export default function App() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs text-gray-400 mb-1">Abfahrtsort *</label>
+                    <label htmlFor="f-from" className="block text-xs text-gray-400 mb-1">Abfahrtsort *</label>
                     <input
-                      type="text" required
+                      id="f-from" type="text" required
+                      autoComplete="street-address"
                       value={formData.from}
                       onChange={(e) => setFormData({ ...formData, from: e.target.value })}
                       className="w-full px-3 py-2.5 rounded-lg bg-white/8 border border-white/15 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#FFC107] text-sm"
@@ -1287,9 +1299,10 @@ export default function App() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs text-gray-400 mb-1">Zielort *</label>
+                    <label htmlFor="f-to" className="block text-xs text-gray-400 mb-1">Zielort *</label>
                     <input
-                      type="text" required
+                      id="f-to" type="text" required
+                      autoComplete="off"
                       value={formData.to}
                       onChange={(e) => setFormData({ ...formData, to: e.target.value })}
                       className="w-full px-3 py-2.5 rounded-lg bg-white/8 border border-white/15 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#FFC107] text-sm"
@@ -1300,38 +1313,41 @@ export default function App() {
 
                 <div className="grid grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-xs text-gray-400 mb-1">Datum *</label>
+                    <label htmlFor="f-date" className="block text-xs text-gray-400 mb-1">Datum *</label>
                     <input
-                      type="date" required
+                      id="f-date" type="date" required
+                      min={new Date().toISOString().split('T')[0]}
                       value={formData.date}
                       onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                      className="w-full px-3 py-2.5 rounded-lg bg-white/8 border border-white/15 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#FFC107] text-sm"
+                      className="w-full px-3 py-2.5 rounded-lg bg-white/8 border border-white/15 text-white focus:outline-none focus:ring-2 focus:ring-[#FFC107] text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs text-gray-400 mb-1">Uhrzeit *</label>
+                    <label htmlFor="f-time" className="block text-xs text-gray-400 mb-1">Uhrzeit *</label>
                     <input
-                      type="time" required
+                      id="f-time" type="time" required
                       value={formData.time}
                       onChange={(e) => setFormData({ ...formData, time: e.target.value })}
-                      className="w-full px-3 py-2.5 rounded-lg bg-white/8 border border-white/15 text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#FFC107] text-sm"
+                      className="w-full px-3 py-2.5 rounded-lg bg-white/8 border border-white/15 text-white focus:outline-none focus:ring-2 focus:ring-[#FFC107] text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs text-gray-400 mb-1">Personen</label>
+                    <label htmlFor="f-passengers" className="block text-xs text-gray-400 mb-1">Personen</label>
                     <select
+                      id="f-passengers"
                       value={formData.passengers}
                       onChange={(e) => setFormData({ ...formData, passengers: e.target.value })}
                       className="w-full px-3 py-2.5 rounded-lg bg-[#1a1a2e] border border-white/15 text-white focus:outline-none focus:ring-2 focus:ring-[#FFC107] text-sm"
                     >
-                      {['1','2','3','4','5','6+'].map(n => <option key={n} value={n}>{n}</option>)}
+                      {['1','2','3','4','5','6+'].map(n => <option key={n} value={n}>{n} {n === '1' ? 'Person' : 'Personen'}</option>)}
                     </select>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs text-gray-400 mb-1">Hinweise (optional)</label>
+                  <label htmlFor="f-message" className="block text-xs text-gray-400 mb-1">Hinweise (optional)</label>
                   <textarea
+                    id="f-message"
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                     rows={3}
