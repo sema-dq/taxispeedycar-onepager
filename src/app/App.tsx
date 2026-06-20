@@ -1371,30 +1371,127 @@ export default function App() {
       </section>
 
       {/* ── 10. FOOTER ── */}
-      <footer className="bg-gray-950 text-gray-400 py-10">
-        <div className="container mx-auto px-4">
-          <div className="max-w-5xl mx-auto">
-            <div className="flex flex-col md:flex-row items-center justify-between gap-6 mb-8">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 bg-[#FFC107] rounded-lg flex items-center justify-center">
-                  <Car className="w-5 h-5 text-black" />
+      <footer className="bg-gray-950 text-gray-400" aria-label="Seitenende">
+
+        {/* Main footer grid */}
+        <div className="container mx-auto px-4 py-14">
+          <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-10">
+
+            {/* Col 1 — Brand */}
+            <div className="space-y-4">
+              <a href="#top" className="flex items-center gap-2 group" aria-label="TaxiSpeedyCar – zurück zur Startseite">
+                <div className="w-9 h-9 bg-[#FFC107] rounded-lg flex items-center justify-center flex-shrink-0">
+                  <Car className="w-5 h-5 text-black" aria-hidden="true" />
                 </div>
-                <span className="text-xl font-bold text-white">TaxiSpeedyCar</span>
+                <span className="text-xl font-bold text-white group-hover:text-[#FFC107] transition-colors">
+                  TaxiSpeedyCar
+                </span>
+              </a>
+              <p className="text-sm leading-relaxed">
+                Ihr zuverlässiger Taxiservice in Lörrach und Umgebung – rund um die Uhr für Sie da.
+              </p>
+              <div className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" aria-hidden="true" />
+                <span className="text-green-400 text-xs font-semibold">24/7 geöffnet</span>
               </div>
-              <p className="text-sm text-center">Tumringerstraße 270 · 79539 Lörrach · <a href="tel:0762164264" className="text-[#FFC107] hover:underline">07621 64 2 64</a></p>
-              <div className="flex gap-4 text-sm">
-                <a href="tel:0762164264" className="hover:text-white transition-colors flex items-center gap-1"><Phone className="w-4 h-4" /></a>
-                <a href="https://wa.me/491725709865" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors flex items-center gap-1"><MessageCircle className="w-4 h-4" /></a>
-                <a href="mailto:info@taxispeedycar.de" className="hover:text-white transition-colors flex items-center gap-1"><Mail className="w-4 h-4" /></a>
+              <div className="flex gap-3 pt-1">
+                <a
+                  href="tel:0762164264"
+                  className="w-9 h-9 bg-white/5 hover:bg-[#FFC107] hover:text-black rounded-lg flex items-center justify-center transition-colors"
+                  aria-label="Anrufen: 07621 64 2 64"
+                >
+                  <Phone className="w-4 h-4" aria-hidden="true" />
+                </a>
+                <a
+                  href="https://wa.me/491725709865"
+                  target="_blank" rel="noopener noreferrer"
+                  className="w-9 h-9 bg-white/5 hover:bg-[#25D366] hover:text-white rounded-lg flex items-center justify-center transition-colors"
+                  aria-label="WhatsApp: +49 172 5709865"
+                >
+                  <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                </a>
+                <a
+                  href="mailto:info@taxispeedycar.de"
+                  className="w-9 h-9 bg-white/5 hover:bg-white/20 hover:text-white rounded-lg flex items-center justify-center transition-colors"
+                  aria-label="E-Mail: info@taxispeedycar.de"
+                >
+                  <Mail className="w-4 h-4" aria-hidden="true" />
+                </a>
               </div>
             </div>
 
-            <div className="border-t border-gray-800 pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
+            {/* Col 2 — Services nav */}
+            <nav aria-label="Leistungen">
+              <h3 className="text-white font-bold text-sm uppercase tracking-widest mb-4">Leistungen</h3>
+              <ul className="space-y-2.5 list-none text-sm">
+                {[
+                  'Krankenfahrten',
+                  'Dialysefahrten',
+                  'Chemo- & Bestrahlung',
+                  'Schülerfahrten',
+                  'Flughafentransfer',
+                  'Kurierfahrten',
+                ].map((s) => (
+                  <li key={s}>
+                    <a
+                      href="#leistungen"
+                      className="hover:text-white transition-colors flex items-center gap-2"
+                    >
+                      <span className="w-1 h-1 rounded-full bg-[#FFC107]" aria-hidden="true" />
+                      {s}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            {/* Col 3 — Contact */}
+            <div>
+              <h3 className="text-white font-bold text-sm uppercase tracking-widest mb-4">Kontakt</h3>
+              <address className="not-italic space-y-3 text-sm">
+                <a href="tel:0762164264" className="flex items-center gap-2 hover:text-white transition-colors" aria-label="Anrufen">
+                  <Phone className="w-4 h-4 text-[#FFC107] flex-shrink-0" aria-hidden="true" />
+                  07621 64 2 64
+                </a>
+                <a href="https://wa.me/491725709865" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-white transition-colors" aria-label="WhatsApp">
+                  <MessageCircle className="w-4 h-4 text-[#FFC107] flex-shrink-0" aria-hidden="true" />
+                  +49 172 5709865
+                </a>
+                <a href="mailto:info@taxispeedycar.de" className="flex items-center gap-2 hover:text-white transition-colors" aria-label="E-Mail schreiben">
+                  <Mail className="w-4 h-4 text-[#FFC107] flex-shrink-0" aria-hidden="true" />
+                  info@taxispeedycar.de
+                </a>
+                <div className="flex items-start gap-2 pt-1">
+                  <MapPin className="w-4 h-4 text-[#FFC107] flex-shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>Tumringerstraße 270<br />79539 Lörrach</span>
+                </div>
+              </address>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom bar */}
+        <div className="border-t border-gray-800">
+          <div className="container mx-auto px-4 py-4">
+            <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
               <p>© {new Date().getFullYear()} TaxiSpeedyCar Lörrach. Alle Rechte vorbehalten.</p>
-              <div className="flex gap-6">
-                <a href="mailto:info@taxispeedycar.de?subject=Impressum-Anfrage" className="hover:text-white transition-colors">Impressum</a>
-                <a href="mailto:info@taxispeedycar.de?subject=Datenschutz-Anfrage" className="hover:text-white transition-colors">Datenschutz</a>
-              </div>
+
+              <nav className="flex items-center gap-6" aria-label="Rechtliche Links">
+                <a href="mailto:info@taxispeedycar.de?subject=Impressum-Anfrage" className="hover:text-white transition-colors">
+                  Impressum
+                </a>
+                <a href="mailto:info@taxispeedycar.de?subject=Datenschutz-Anfrage" className="hover:text-white transition-colors">
+                  Datenschutz
+                </a>
+                <a
+                  href="#top"
+                  className="flex items-center gap-1.5 text-[#FFC107] hover:text-yellow-300 transition-colors font-semibold"
+                  aria-label="Zurück nach oben"
+                >
+                  <ChevronDown className="w-3.5 h-3.5 rotate-180" aria-hidden="true" />
+                  Nach oben
+                </a>
+              </nav>
             </div>
           </div>
         </div>
