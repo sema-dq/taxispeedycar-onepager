@@ -1032,7 +1032,7 @@ export default function App() {
       </section>
 
       {/* ── 8. STANDORT ── */}
-      <section className="py-16 md:py-24">
+      <section className="py-16 md:py-24" aria-label="Unser Standort und Einsatzgebiet">
         <div className="container mx-auto px-4">
           <motion.div
             className="text-center mb-12"
@@ -1042,7 +1042,10 @@ export default function App() {
             variants={fadeInUp}
           >
             <h2 className="text-3xl md:text-4xl font-bold mb-3">Unser Standort</h2>
-            <div className="w-16 h-1 bg-[#FFC107] rounded mx-auto" />
+            <div className="w-16 h-1 bg-[#FFC107] rounded mx-auto mb-4" />
+            <p className="text-gray-500 max-w-lg mx-auto">
+              In Lörrach ansässig – für Sie in der ganzen Region unterwegs
+            </p>
           </motion.div>
 
           <motion.div
@@ -1052,52 +1055,110 @@ export default function App() {
             viewport={{ once: true }}
             variants={stagger}
           >
-            <motion.div variants={fadeInUp} className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 space-y-6">
-              <div className="flex items-start gap-4">
-                <div className="w-10 h-10 bg-[#FFC107]/15 rounded-xl flex items-center justify-center flex-shrink-0">
-                  <MapPin className="w-5 h-5 text-[#FFC107]" />
+            {/* Info card */}
+            <motion.div variants={fadeInUp} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
+
+              {/* Address block */}
+              <div className="p-6 border-b border-gray-50 flex items-start gap-4">
+                <div className="w-10 h-10 bg-[#FFC107]/15 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <MapPin className="w-5 h-5 text-[#FFC107]" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-lg mb-1">Adresse</h3>
-                  <p className="text-gray-600">
+                  <h3 className="font-bold mb-1">Adresse</h3>
+                  <address className="not-italic text-gray-600 text-sm leading-relaxed">
+                    TaxiSpeedyCar<br />
                     Tumringerstraße 270<br />
                     79539 Lörrach<br />
                     Deutschland
-                  </p>
+                  </address>
+                  <a
+                    href="https://maps.google.com/?q=Tumringerstraße+270,+79539+Lörrach"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[#FFC107] text-xs font-semibold mt-2 hover:underline"
+                    aria-label="Adresse in Google Maps öffnen"
+                  >
+                    <Navigation className="w-3 h-3" aria-hidden="true" />
+                    In Google Maps öffnen
+                  </a>
                 </div>
               </div>
 
-              <div className="border-t border-gray-100 pt-6 flex items-start gap-4">
-                <div className="w-10 h-10 bg-[#FFC107]/15 rounded-xl flex items-center justify-center flex-shrink-0">
-                  <Navigation className="w-5 h-5 text-[#FFC107]" />
+              {/* Opening hours */}
+              <div className="p-6 border-b border-gray-50 flex items-start gap-4">
+                <div className="w-10 h-10 bg-[#FFC107]/15 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <Clock className="w-5 h-5 text-[#FFC107]" aria-hidden="true" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-bold mb-2">Öffnungszeiten</h3>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-gray-600">Montag – Sonntag</span>
+                    <span className="font-semibold">00:00 – 24:00 Uhr</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 mt-2">
+                    <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" aria-hidden="true" />
+                    <span className="text-green-600 text-xs font-semibold">Jetzt geöffnet – 24/7 erreichbar</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Coverage area */}
+              <div className="p-6 border-b border-gray-50 flex items-start gap-4">
+                <div className="w-10 h-10 bg-[#FFC107]/15 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <Navigation className="w-5 h-5 text-[#FFC107]" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-lg mb-1">Einsatzgebiet</h3>
-                  <p className="text-gray-600">Lörrach & Umgebung</p>
-                  <p className="text-gray-400 text-sm">Fernfahrten auf Anfrage</p>
+                  <h3 className="font-bold mb-2">Einsatzgebiet</h3>
+                  <ul className="flex flex-wrap gap-1.5 list-none" aria-label="Abgedeckte Orte">
+                    {[
+                      'Lörrach', 'Weil am Rhein', 'Rheinfelden', 'Schopfheim',
+                      'Zell im Wiesental', 'Kandern', 'Grenzach-Wyhlen',
+                    ].map((city) => (
+                      <li
+                        key={city}
+                        className="text-xs bg-gray-50 border border-gray-200 text-gray-600 px-2.5 py-1 rounded-full"
+                      >
+                        {city}
+                      </li>
+                    ))}
+                    <li className="text-xs bg-[#FFC107]/10 border border-[#FFC107]/30 text-gray-700 px-2.5 py-1 rounded-full font-medium">
+                      + Fernfahrten auf Anfrage
+                    </li>
+                  </ul>
                 </div>
               </div>
 
-              <a
-                href="https://maps.google.com/?q=Tumringerstraße+270,+79539+Lörrach"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 text-[#FFC107] font-semibold text-sm hover:underline"
-              >
-                <MapPin className="w-4 h-4" /> In Google Maps öffnen
-              </a>
+              {/* CTA */}
+              <div className="p-6 mt-auto">
+                <motion.a
+                  href="#kontakt"
+                  className="flex items-center justify-center gap-2 bg-[#FFC107] text-black px-6 py-3 rounded-xl font-bold text-sm shadow-md shadow-yellow-400/20 w-full"
+                  whileHover={buttonHover}
+                  whileTap={{ scale: 0.97 }}
+                  aria-label="Fahrt buchen – zum Kontaktformular"
+                >
+                  <Phone className="w-4 h-4" aria-hidden="true" />
+                  Fahrt jetzt buchen
+                </motion.a>
+              </div>
             </motion.div>
 
-            <motion.div variants={fadeInUp} className="rounded-2xl overflow-hidden shadow-xl h-[380px]">
+            {/* Map */}
+            <motion.div
+              variants={fadeInUp}
+              className="rounded-2xl overflow-hidden shadow-xl"
+              style={{ minHeight: '420px' }}
+            >
               <iframe
-                title="TaxiSpeedyCar Standort"
+                title="TaxiSpeedyCar – Standort Lörrach"
                 src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2695.6!2d7.660!3d47.615!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4791b5a1234abcde%3A0x0!2sTumringerstra%C3%9Fe+270%2C+79539+L%C3%B6rrach!5e0!3m2!1sde!2sde!4v1700000000000"
                 width="100%"
                 height="100%"
-                style={{ border: 0 }}
+                style={{ border: 0, display: 'block' }}
                 allowFullScreen
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
+                aria-label="Google Maps – TaxiSpeedyCar Standort in Lörrach"
               />
             </motion.div>
           </motion.div>
