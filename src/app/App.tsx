@@ -312,7 +312,7 @@ export default function App() {
     const body = encodeURIComponent(
       `Name: ${formData.name}\nTelefon: ${formData.phone}\nE-Mail: ${formData.email}\n\nAbfahrtsort: ${formData.from}\nZielort: ${formData.to}\nDatum: ${formData.date}\nUhrzeit: ${formData.time}\nPersonen: ${formData.passengers}\n\nNachricht:\n${formData.message}`
     );
-    window.location.href = `mailto:info@taxispeedycar.de?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:taxispeedycar@hotmail.com?subject=${subject}&body=${body}`;
     setSubmitted(true);
     setTimeout(() => setSubmitted(false), 5000);
   };
@@ -1009,7 +1009,7 @@ export default function App() {
                 {[
                   { icon: <Phone className="w-4 h-4" aria-hidden="true" />, label: 'Anruf', href: 'tel:0762164264', value: '07621 64 2 64' },
                   { icon: <MessageCircle className="w-4 h-4" aria-hidden="true" />, label: 'WhatsApp', href: 'https://wa.me/491725709865', value: '+49 172 5709865' },
-                  { icon: <Mail className="w-4 h-4" aria-hidden="true" />, label: 'E-Mail', href: 'mailto:info@taxispeedycar.de', value: 'info@taxispeedycar.de' },
+                  { icon: <Mail className="w-4 h-4" aria-hidden="true" />, label: 'E-Mail', href: 'mailto:taxispeedycar@hotmail.com', value: 'taxispeedycar@hotmail.com' },
                 ].map((b) => (
                   <a
                     key={b.label}
@@ -1195,7 +1195,7 @@ export default function App() {
               {[
                 { href: 'tel:0762164264', icon: <Phone className="w-6 h-6 text-black" aria-hidden="true" />, bg: 'bg-[#FFC107]', label: 'Telefon', value: '07621 64 2 64', desc: 'Sofort erreichbar – 24/7' },
                 { href: 'https://wa.me/491725709865', icon: <MessageCircle className="w-6 h-6 text-white" aria-hidden="true" />, bg: 'bg-[#25D366]', label: 'WhatsApp', value: '+49 172 5709865', desc: 'Schnelle Antwort garantiert' },
-                { href: 'mailto:info@taxispeedycar.de', icon: <Mail className="w-6 h-6 text-white" aria-hidden="true" />, bg: 'bg-white/20', label: 'E-Mail', value: 'info@taxispeedycar.de', desc: 'Für ausführliche Anfragen' },
+                { href: 'mailto:taxispeedycar@hotmail.com', icon: <Mail className="w-6 h-6 text-white" aria-hidden="true" />, bg: 'bg-white/20', label: 'E-Mail', value: 'taxispeedycar@hotmail.com', desc: 'Für ausführliche Anfragen' },
               ].map((c) => (
                 <motion.a
                   key={c.label}
@@ -1411,9 +1411,9 @@ export default function App() {
                   <MessageCircle className="w-4 h-4" aria-hidden="true" />
                 </a>
                 <a
-                  href="mailto:info@taxispeedycar.de"
+                  href="mailto:taxispeedycar@hotmail.com"
                   className="w-9 h-9 bg-white/5 hover:bg-white/20 hover:text-white rounded-lg flex items-center justify-center transition-colors"
-                  aria-label="E-Mail: info@taxispeedycar.de"
+                  aria-label="E-Mail: taxispeedycar@hotmail.com"
                 >
                   <Mail className="w-4 h-4" aria-hidden="true" />
                 </a>
@@ -1457,9 +1457,9 @@ export default function App() {
                   <MessageCircle className="w-4 h-4 text-[#FFC107] flex-shrink-0" aria-hidden="true" />
                   +49 172 5709865
                 </a>
-                <a href="mailto:info@taxispeedycar.de" className="flex items-center gap-2 hover:text-white transition-colors" aria-label="E-Mail schreiben">
+                <a href="mailto:taxispeedycar@hotmail.com" className="flex items-center gap-2 hover:text-white transition-colors" aria-label="E-Mail schreiben">
                   <Mail className="w-4 h-4 text-[#FFC107] flex-shrink-0" aria-hidden="true" />
-                  info@taxispeedycar.de
+                  taxispeedycar@hotmail.com
                 </a>
                 <div className="flex items-start gap-2 pt-1">
                   <MapPin className="w-4 h-4 text-[#FFC107] flex-shrink-0 mt-0.5" aria-hidden="true" />
@@ -1477,10 +1477,10 @@ export default function App() {
               <p>© {new Date().getFullYear()} TaxiSpeedyCar Lörrach. Alle Rechte vorbehalten.</p>
 
               <nav className="flex items-center gap-6" aria-label="Rechtliche Links">
-                <a href="mailto:info@taxispeedycar.de?subject=Impressum-Anfrage" className="hover:text-white transition-colors">
+                <a href="mailto:taxispeedycar@hotmail.com?subject=Impressum-Anfrage" className="hover:text-white transition-colors">
                   Impressum
                 </a>
-                <a href="mailto:info@taxispeedycar.de?subject=Datenschutz-Anfrage" className="hover:text-white transition-colors">
+                <a href="mailto:taxispeedycar@hotmail.com?subject=Datenschutz-Anfrage" className="hover:text-white transition-colors">
                   Datenschutz
                 </a>
                 <a
