@@ -908,7 +908,7 @@ export default function App() {
       </section>
 
       {/* ── 7. ZAHLUNG ── */}
-      <section className="py-16 md:py-24 bg-gray-50">
+      <section className="py-16 md:py-24 bg-gray-50" aria-label="Zahlungsmöglichkeiten">
         <div className="container mx-auto px-4">
           <motion.div
             className="text-center mb-12"
@@ -918,34 +918,115 @@ export default function App() {
             variants={fadeInUp}
           >
             <h2 className="text-3xl md:text-4xl font-bold mb-3">Bequem bezahlen</h2>
-            <div className="w-16 h-1 bg-[#FFC107] rounded mx-auto" />
+            <div className="w-16 h-1 bg-[#FFC107] rounded mx-auto mb-4" />
+            <p className="text-gray-500 max-w-lg mx-auto">
+              Wählen Sie einfach Ihre bevorzugte Zahlungsart – wir akzeptieren alles
+            </p>
           </motion.div>
 
           <motion.div
-            className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6"
+            className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8"
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
             variants={stagger}
           >
-            {[
-              { icon: <CreditCard className="w-8 h-8 text-[#FFC107]" />, title: 'Kartenzahlung', sub: 'EC- & Kreditkarte in jedem Fahrzeug' },
-              { icon: <Banknote className="w-8 h-8 text-[#FFC107]" />, title: 'Barzahlung', sub: 'Selbstverständlich möglich' },
-              { icon: <MessageCircle className="w-8 h-8 text-[#FFC107]" />, title: 'Einfach buchen', sub: 'Per Telefon & WhatsApp' },
-            ].map((item) => (
-              <motion.div
-                key={item.title}
-                className="text-center p-8 bg-white rounded-2xl border border-gray-100 shadow-sm"
-                variants={fadeInUp}
-                whileHover={{ y: -4, transition: { duration: 0.2 } }}
-              >
-                <div className="w-16 h-16 bg-[#FFC107]/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                  {item.icon}
+            {/* LEFT — Payment methods */}
+            <motion.div variants={fadeInUp} className="bg-white rounded-2xl p-8 border border-gray-100 shadow-sm space-y-6">
+              <h3 className="text-lg font-bold">Akzeptierte Zahlungsarten</h3>
+
+              <ul className="space-y-4 list-none" aria-label="Zahlungsarten">
+                {[
+                  {
+                    icon: <Banknote className="w-5 h-5 text-[#FFC107]" aria-hidden="true" />,
+                    title: 'Bargeld',
+                    sub: 'Immer und überall möglich',
+                    chips: ['€ Scheine', '€ Münzen'],
+                  },
+                  {
+                    icon: <CreditCard className="w-5 h-5 text-[#FFC107]" aria-hidden="true" />,
+                    title: 'Kartenzahlung',
+                    sub: 'In jedem Fahrzeug verfügbar',
+                    chips: ['EC-Karte', 'VISA', 'Mastercard'],
+                  },
+                  {
+                    icon: <MessageCircle className="w-5 h-5 text-[#FFC107]" aria-hidden="true" />,
+                    title: 'Mobile Payment',
+                    sub: 'Kontaktlos und schnell',
+                    chips: ['Apple Pay', 'Google Pay'],
+                  },
+                ].map((method) => (
+                  <li key={method.title} className="flex items-start gap-4 pb-4 border-b border-gray-50 last:border-0 last:pb-0">
+                    <div className="w-10 h-10 bg-[#FFC107]/10 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5">
+                      {method.icon}
+                    </div>
+                    <div className="flex-1">
+                      <p className="font-semibold text-sm mb-0.5">{method.title}</p>
+                      <p className="text-gray-400 text-xs mb-2">{method.sub}</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {method.chips.map((c) => (
+                          <span
+                            key={c}
+                            className="text-xs bg-gray-50 border border-gray-200 text-gray-600 px-2 py-0.5 rounded-md font-medium"
+                          >
+                            {c}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+
+            {/* RIGHT — Price transparency + Booking */}
+            <motion.div variants={fadeInUp} className="space-y-5">
+
+              {/* Price transparency box */}
+              <div className="bg-[#1a1a2e] text-white rounded-2xl p-6 space-y-4">
+                <div className="flex items-center gap-2 mb-1">
+                  <Shield className="w-5 h-5 text-[#FFC107]" aria-hidden="true" />
+                  <h3 className="font-bold">Faire & transparente Preise</h3>
                 </div>
-                <h3 className="text-lg font-bold mb-2">{item.title}</h3>
-                <p className="text-gray-500 text-sm">{item.sub}</p>
-              </motion.div>
-            ))}
+                <ul className="space-y-2 list-none" aria-label="Preisversprechen">
+                  {[
+                    'Abrechnung nach offiziellem Taxitarif',
+                    'Keine versteckten Kosten',
+                    'Festpreise für Flughafentransfers',
+                    'Kostenlose Stornierung bis 1h vorher',
+                  ].map((line) => (
+                    <li key={line} className="flex items-center gap-2 text-sm text-gray-300">
+                      <Check className="w-4 h-4 text-[#FFC107] flex-shrink-0" aria-hidden="true" />
+                      {line}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Booking methods */}
+              <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm space-y-3">
+                <h3 className="font-bold text-sm text-gray-500 uppercase tracking-widest">So bestellen Sie</h3>
+                {[
+                  { icon: <Phone className="w-4 h-4" aria-hidden="true" />, label: 'Anruf', href: 'tel:0762164264', value: '07621 64 2 64' },
+                  { icon: <MessageCircle className="w-4 h-4" aria-hidden="true" />, label: 'WhatsApp', href: 'https://wa.me/491725709865', value: '+49 172 5709865' },
+                  { icon: <Mail className="w-4 h-4" aria-hidden="true" />, label: 'E-Mail', href: 'mailto:info@taxispeedycar.de', value: 'info@taxispeedycar.de' },
+                ].map((b) => (
+                  <a
+                    key={b.label}
+                    href={b.href}
+                    target={b.href.startsWith('http') ? '_blank' : undefined}
+                    rel={b.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                    className="flex items-center gap-3 text-sm hover:text-black transition-colors group"
+                    aria-label={`${b.label}: ${b.value}`}
+                  >
+                    <span className="w-8 h-8 bg-[#FFC107]/10 rounded-lg flex items-center justify-center text-[#FFC107] group-hover:bg-[#FFC107] group-hover:text-black transition-colors">
+                      {b.icon}
+                    </span>
+                    <span className="text-gray-500 group-hover:text-black transition-colors">{b.value}</span>
+                  </a>
+                ))}
+              </div>
+            </motion.div>
           </motion.div>
         </div>
       </section>
