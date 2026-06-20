@@ -20,6 +20,9 @@ import {
   X,
   Award,
   Route,
+  Users,
+  Wifi,
+  Wind,
 } from 'lucide-react';
 import { motion, useScroll, AnimatePresence } from 'motion/react';
 import { ImageWithFallback } from './components/figma/ImageWithFallback';
@@ -165,6 +168,40 @@ function StarRating({ count, max = 5 }: { count: number; max?: number }) {
   );
 }
 
+const vehicleImages = [
+  {
+    src: 'https://images.unsplash.com/photo-1745944190163-c500fc005c38?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtZXJjZWRlcyUyMGx1eHVyeSUyMGludGVyaW9yfGVufDF8fHx8MTc2Njc2NTMwN3ww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral',
+    alt: 'Mercedes E-Klasse – komfortabler Innenraum',
+    caption: 'Gepflegter Innenraum',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1563720223185-11003d516935?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
+    alt: 'Mercedes E-Klasse – Außenansicht',
+    caption: 'Edle Außenansicht',
+  },
+  {
+    src: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
+    alt: 'Mercedes – Kofferraum und Gepäck',
+    caption: 'Großzügiger Kofferraum',
+  },
+];
+
+const vehicleFeatures = [
+  { label: 'Mercedes E-Klasse', sub: 'Komfort der Extraklasse', bold: true },
+  { label: 'Klimatisiert & geräumig', sub: 'Optimale Temperatur auf jeder Strecke', bold: false },
+  { label: 'Regelmäßig gewartet & desinfiziert', sub: 'Hygiene und Sicherheit garantiert', bold: false },
+  { label: 'Ideal für medizinische Fahrten', sub: 'Sanftes Fahren, bequemer Einstieg', bold: false },
+];
+
+const vehicleSpecs = [
+  { icon: <Users className="w-4 h-4" aria-hidden="true" />, label: 'bis 4 Personen' },
+  { icon: <Package className="w-4 h-4" aria-hidden="true" />, label: 'Großer Kofferraum' },
+  { icon: <Wind className="w-4 h-4" aria-hidden="true" />, label: 'Klimaanlage' },
+  { icon: <Wifi className="w-4 h-4" aria-hidden="true" />, label: 'Gratis WLAN' },
+  { icon: <CreditCard className="w-4 h-4" aria-hidden="true" />, label: 'Kartenzahlung' },
+  { icon: <Shield className="w-4 h-4" aria-hidden="true" />, label: 'Versichert & geprüft' },
+];
+
 function CountUpStat({
   target, suffix, label, icon, decimals = 0, isStatic = false,
 }: {
@@ -236,6 +273,7 @@ export default function App() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('');
+  const [activeVehicleImg, setActiveVehicleImg] = useState(0);
   const { scrollY } = useScroll();
 
   useEffect(() => {
@@ -737,7 +775,7 @@ export default function App() {
       </section>
 
       {/* ── 6. FAHRZEUGE ── */}
-      <section id="fahrzeuge" className="py-16 md:py-24">
+      <section id="fahrzeuge" className="py-16 md:py-24" aria-label="Unsere Fahrzeuge">
         <div className="container mx-auto px-4">
           <motion.div
             className="text-center mb-12"
@@ -747,39 +785,123 @@ export default function App() {
             variants={fadeInUp}
           >
             <h2 className="text-3xl md:text-4xl font-bold mb-3">Moderne & komfortable Fahrzeuge</h2>
-            <div className="w-16 h-1 bg-[#FFC107] rounded mx-auto" />
+            <div className="w-16 h-1 bg-[#FFC107] rounded mx-auto mb-4" />
+            <p className="text-gray-500 max-w-xl mx-auto">
+              Wir fahren Sie stilvoll ans Ziel – gepflegt, klimatisiert und zuverlässig
+            </p>
           </motion.div>
 
           <motion.div
-            className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-center"
+            className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-start"
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
             variants={stagger}
           >
-            <motion.div variants={fadeInUp} className="order-2 md:order-1 space-y-4">
-              {[
-                'Mercedes E-Klasse und moderne Fahrzeuge',
-                'Komfortabel & stets gepflegt',
-                'Klimatisiert & geräumig',
-                'Ideal für lange & medizinische Fahrten',
-                'Regelmäßig gewartet und desinfiziert',
-              ].map((item) => (
-                <div key={item} className="flex items-start gap-3">
-                  <div className="w-6 h-6 bg-[#FFC107]/15 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <Check className="w-4 h-4 text-[#FFC107]" />
-                  </div>
-                  <span className="text-gray-700">{item}</span>
-                </div>
-              ))}
+            {/* LEFT — Features + Specs */}
+            <motion.div variants={fadeInUp} className="order-2 md:order-1 space-y-6">
+
+              {/* Feature checklist */}
+              <ul className="space-y-4 list-none" aria-label="Fahrzeugmerkmale">
+                {vehicleFeatures.map((f) => (
+                  <li key={f.label} className="flex items-start gap-3">
+                    <div className="w-6 h-6 bg-[#FFC107]/15 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                      <Check className="w-4 h-4 text-[#FFC107]" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <p className={f.bold ? 'font-bold text-gray-900' : 'font-medium text-gray-800'}>
+                        {f.label}
+                      </p>
+                      <p className="text-sm text-gray-400">{f.sub}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+
+              {/* Spec chips */}
+              <div>
+                <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-3">
+                  Ausstattung
+                </p>
+                <ul className="flex flex-wrap gap-2 list-none" aria-label="Fahrzeugausstattung">
+                  {vehicleSpecs.map((s) => (
+                    <li
+                      key={s.label}
+                      className="flex items-center gap-1.5 bg-gray-50 border border-gray-100 text-gray-600 text-xs font-medium px-3 py-1.5 rounded-full"
+                    >
+                      {s.icon}
+                      {s.label}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* CTA */}
+              <motion.a
+                href="#kontakt"
+                className="inline-flex items-center gap-2 bg-[#FFC107] text-black px-6 py-3 rounded-xl font-bold text-sm shadow-md shadow-yellow-400/20"
+                whileHover={buttonHover}
+                whileTap={{ scale: 0.97 }}
+                aria-label="Fahrt im Mercedes buchen"
+              >
+                <Car className="w-4 h-4" aria-hidden="true" />
+                Fahrt buchen
+              </motion.a>
             </motion.div>
 
-            <motion.div variants={fadeInUp} className="order-1 md:order-2 rounded-2xl overflow-hidden shadow-2xl">
-              <ImageWithFallback
-                src="https://images.unsplash.com/photo-1745944190163-c500fc005c38?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtZXJjZWRlcyUyMGx1eHVyeSUyMGludGVyaW9yfGVufDF8fHx8MTc2Njc2NTMwN3ww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral"
-                alt="Mercedes E-Klasse Innenraum"
-                className="w-full h-72 md:h-96 object-cover"
-              />
+            {/* RIGHT — Image gallery */}
+            <motion.div variants={fadeInUp} className="order-1 md:order-2 space-y-3">
+              <figure className="rounded-2xl overflow-hidden shadow-2xl">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeVehicleImg}
+                    initial={{ opacity: 0, scale: 1.03 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.97 }}
+                    transition={{ duration: 0.35, ease: 'easeOut' }}
+                  >
+                    <ImageWithFallback
+                      src={vehicleImages[activeVehicleImg].src}
+                      alt={vehicleImages[activeVehicleImg].alt}
+                      className="w-full h-72 md:h-80 object-cover"
+                    />
+                  </motion.div>
+                </AnimatePresence>
+                <figcaption className="sr-only">
+                  {vehicleImages[activeVehicleImg].caption}
+                </figcaption>
+              </figure>
+
+              {/* Thumbnail strip */}
+              <div
+                className="flex gap-2"
+                role="tablist"
+                aria-label="Fahrzeugbilder auswählen"
+              >
+                {vehicleImages.map((img, i) => (
+                  <button
+                    key={i}
+                    role="tab"
+                    aria-selected={activeVehicleImg === i}
+                    aria-label={img.caption}
+                    onClick={() => setActiveVehicleImg(i)}
+                    className={`flex-1 rounded-xl overflow-hidden border-2 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#FFC107] focus:ring-offset-2 ${
+                      activeVehicleImg === i
+                        ? 'border-[#FFC107] shadow-md'
+                        : 'border-transparent opacity-60 hover:opacity-90'
+                    }`}
+                  >
+                    <ImageWithFallback
+                      src={img.src}
+                      alt=""
+                      className="w-full h-16 object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+              <p className="text-center text-xs text-gray-400 tracking-wide">
+                {vehicleImages[activeVehicleImg].caption}
+              </p>
             </motion.div>
           </motion.div>
         </div>
